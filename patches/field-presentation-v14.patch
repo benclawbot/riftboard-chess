@@ -1,0 +1,332 @@
+Riftboard Chess, Site V14: field sculpts, stride/capture animation and match finish.
+
+Presentation-only patch. Base: native Site V13 3dce91962cbde6e131b08c2763d4d64fd7badc6b. Result: native Site V14 cbc3becf4721835113c34e9de817f0336c7435dd. Apply to the V13 source, not the V12 snapshot on GitHub. No audio, new assets, or network code in this patch.
+
+diff --git a/scripts/assemble.mjs b/scripts/assemble.mjs
+index 3e1a8d7..2222b03 100644
+--- a/scripts/assemble.mjs
++++ b/scripts/assemble.mjs
+@@ -26,7 +26,7 @@ put('/licenses/foley.txt','text/plain; charset=utf-8',await read('vendor/foley/C
+ put('/art/shadows.png','image/png',encodePng(shadowAtlas()).toString('base64'));
+ const artUris={};await mkdir('art/sculpts',{recursive:true});put('/art/hall.svg','image/svg+xml',chamberMatte());for(let s of 'wb')for(let t of 'prnbqk'){const k=s+t,mesh=miniature(s,t,'high'),im=portrait(mesh,{modelKey:k,width:230,height:330,yaw:s==='w'?.40:-.36,pitch:.24,ground:.12,tall:1.64}),png=encodePng(im),b=png.toString('base64');artUris[k]='data:image/png;base64,'+b;put('/art/'+k+'0.png','image/png',b);await write('art/sculpts/'+k+'.png',png)}
+ put('/art/hero.svg','image/svg+xml',salonHero(artUris));assets['/app.js'][1]+="\nimport {installCurator} from '/curator.mjs';installCurator();";
+-for(let name of ['motion.mjs','occlusion.mjs','battle.mjs','score.mjs','posed-mesh.mjs','software-actions.mjs','foundry.mjs','sculpt-budget.mjs','sculpt-geometry.mjs','sculpt-detail-worker.mjs','board-pose.mjs','presentation-gate.mjs','arena-surfaces.mjs','floating-arena.mjs','board-camera.mjs','board-impostors.mjs','miniatures.mjs','roster.mjs','order-hd.mjs','voxel-hd.mjs','portrait.mjs','material-atlas.mjs','curator.mjs','curator-worker.mjs'])put('/'+name,'text/javascript',await read('src/'+name,'utf8'));
++for(let name of ['field-sculpt.mjs','finish-card.mjs','motion.mjs','occlusion.mjs','battle.mjs','score.mjs','posed-mesh.mjs','software-actions.mjs','foundry.mjs','sculpt-budget.mjs','sculpt-geometry.mjs','sculpt-detail-worker.mjs','board-pose.mjs','presentation-gate.mjs','arena-surfaces.mjs','floating-arena.mjs','board-camera.mjs','board-impostors.mjs','miniatures.mjs','roster.mjs','order-hd.mjs','voxel-hd.mjs','portrait.mjs','material-atlas.mjs','curator.mjs','curator-worker.mjs'])put('/'+name,'text/javascript',await read('src/'+name,'utf8'));
+ for(let name of ['three.module.min.js','three.core.min.js'])put('/'+name,'text/javascript',await read('vendor/three/'+name,'utf8'));
+ for(let name of await readdir('vendor/kings'))if(name.endsWith('.js'))put('/kg/'+name,'text/javascript',await read('vendor/kings/'+name,'utf8'));
+ for(let [name,file] of [['chamber.js','chamber.js'],['clash.js','clash.js'],['miniatures.js','miniatures.mjs']])put('/'+name,'text/javascript',await read('src/'+file,'utf8'));
+diff --git a/scripts/studio.mjs b/scripts/studio.mjs
+index 3a5f741..00064b4 100644
+--- a/scripts/studio.mjs
++++ b/scripts/studio.mjs
+@@ -1,5 +1,5 @@
+ import {rasterMini} from '../src/portrait.mjs';
+-import {miniature} from '../src/roster.mjs';
++import {fieldSculpt as miniature} from '../src/field-sculpt.mjs';
+ import {POSE_KEYS,heading} from '../src/board-pose.mjs';
+ 
+ // Premultiplied 2x supersampling keeps narrow metal edges free of dark halos.
+diff --git a/src/app.js b/src/app.js
+index 8dfdc5f..fc86fa0 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -1,4 +1,5 @@
+ import {sceneWait,changeView} from '/clash.js';
++import {paintResult} from '/finish-card.mjs';
+ import {material} from '/score.mjs';
+ import {profile,computerTurn,normalMove} from '/solo.mjs';
+ import {Chess} from '/chess.js';
+@@ -67,7 +68,7 @@ $('status').textContent=outcome()||(!local&&!readyRoom()?'Waiting for a rival':g
+ $('live').textContent=$('status').textContent;msg(!local&&!readyRoom()?'Send the room link to a friend to begin.':outcome()?'The duel is complete.':selected?pieces[game.get(selected)?.type]+' on '+selected+' · tap a highlighted square.':canAct()?'Tap a piece to see its legal moves.':'The board updates automatically.');if(local&&soloSaveWarn)msg('This device could not save your progress. Keep this tab open.');$('resign').disabled=!!outcome()||!local&&!readyRoom();$('history').textContent=game.history().map((s,i)=>(i%2?'':(i/2+1)+'. ')+s).join('   ')||'No moves yet.';const lead=material(game),advantage=lead?army[lead>0?'w':'b']+' +'+Math.abs(lead):'Material even';
+ $('turn').firstElementChild.textContent=$('status').textContent;
+ $('turn').lastElementChild.textContent=[last?.san,advantage].filter(Boolean).join('  ·  ');
+-renderScene({game,seat:snapshot.seat,flipped,angle,selected,tap,session:epoch});}
++renderScene({game,seat:snapshot.seat,flipped,angle,selected,tap,session:epoch});paintResult($('finish-card'),outcome(),epoch,sceneWait());}
+ function tap(s){if(sceneWait()||!canAct())return;const p=game.get(s),m=selected?game.moves({square:selected,verbose:true}).filter(x=>x.to===s):[];if(m.length){const from=selected;if(m.some(x=>x.promotion)){const el=$('dialogbody');el.innerHTML='<h2>Promote pawn</h2><p>Choose a new piece.</p>';for(const t of ['q','r','b','n']){const b=document.createElement('button');b.className='prom';b.textContent=pieces[t];b.onclick=()=>{$('modal').close();move({from,to:s,promotion:t})};el.append(b)}$('modal').showModal()}else move({from,to:s});return}selected=p?.color===game.turn()&&s!==selected?s:null;draw()}
+ async function move(m){if(!canAct())return;if(local){game.move(m);selected=null;saveSolo();draw();startComputer();return}const ep=epoch;pending=true;try{const d=await request('/api/room/'+room+'/move','POST',{...m,rev});if(epoch===ep){pending=false;accept(d)}}catch(e){if(epoch===ep){await sync();msg(e.message)}}finally{if(epoch===ep)pending=false}}
+ function dialog(title,text,btn,fn){const el=$('dialogbody');el.innerHTML='<h2>'+title+'</h2><p>'+text+'</p>';const b=document.createElement('button');b.className='prom';b.textContent=btn;b.onclick=()=>{$('modal').close();fn()};el.append(b);$('modal').showModal()}
+diff --git a/src/battle.mjs b/src/battle.mjs
+index dd90aa9..11e7853 100644
+--- a/src/battle.mjs
++++ b/src/battle.mjs
+@@ -1,5 +1,5 @@
+ import * as T from '/three.module.min.js';
+-import {trails,debris,pose,phaseOf,pivot,HIT} from './motion.mjs';
++import {trails,contactArcs,debris,pose,phaseOf,pivot,HIT} from './motion.mjs';
+ import {TILE} from './board-camera.mjs';
+ import {heading} from './board-pose.mjs';
+ 
+@@ -19,7 +19,10 @@ export function battleEffects(scene){
+  const rays=new T.InstancedMesh(new T.SphereGeometry(1,8,5),new T.MeshBasicMaterial({toneMapped:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),72);
+  chips.frustumCulled=rays.frustumCulled=false;
+  const light=new T.PointLight(0xffeada,0,2.6,2);
+- root.add(chips,rays,light);scene.add(root);root.visible=false;
++ const waveGeo=new T.BufferGeometry(),waveVerts=new Float32Array(4*6*2*3);
++ const waveAttr=new T.BufferAttribute(waveVerts,3);waveAttr.setUsage(T.DynamicDrawUsage);waveGeo.setAttribute('position',waveAttr);
++ const wave=new T.LineSegments(waveGeo,new T.LineBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}));
++ wave.frustumCulled=false;root.add(chips,rays,light,wave);scene.add(root);root.visible=false;
+  function bead(mesh,i,x,y,z,rx,ry,rz,shade){
+   dummy.position.set(x*TILE,y,z*TILE);dummy.scale.set(rx,ry,rz);
+   dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,color.set(shade));
+@@ -51,8 +54,12 @@ export function battleEffects(scene){
+     if(i%2===0&&p<.62)bead(rays,k++,x,y,z,r*.48,r*.37,r*1.5,i%4?band:0xffe2af);
+    }
+   }
++  let vi=0;for(const path of contactArcs(plan,s))for(let i=1;i<path.length;i++)for(const [x,y,z] of [path[i-1],path[i]]){
++   waveVerts[vi++]=x*TILE;waveVerts[vi++]=y;waveVerts[vi++]=z*TILE;
++  }
++  waveGeo.setDrawRange(0,vi/3);waveAttr.needsUpdate=true;wave.material.color.set(band);wave.material.opacity=(1-p)**1.6;
+   chips.count=j;rays.count=k;
+   for(const obj of [chips,rays]){obj.instanceMatrix.needsUpdate=true;if(obj.instanceColor)obj.instanceColor.needsUpdate=true}
+  }
+- return {clear,show,dispose(){for(const o of [chips,rays]){o.dispose();o.material.dispose();o.geometry.dispose()}scene.remove(root)}};
++ return {clear,show,dispose(){for(const o of [chips,rays]){o.dispose();o.material.dispose();o.geometry.dispose()}waveGeo.dispose();wave.material.dispose();scene.remove(root)}};
+ }
+diff --git a/src/board-pose.mjs b/src/board-pose.mjs
+index 6725ca0..9234075 100644
+--- a/src/board-pose.mjs
++++ b/src/board-pose.mjs
+@@ -1,6 +1,6 @@
+ // One camera convention for the GPU figures, pre-rendered entry sheet and software worker.
+ import {rasterMini} from './portrait.mjs';
+-import {miniature} from './roster.mjs';
++import {fieldSculpt as miniature} from './field-sculpt.mjs';
+ export const POSE_KEYS=Array.from('wb').flatMap(s=>Array.from('prnbqk',t=>s+t)),PW=260,PH=317;
+ export const quant=a=>Math.round(a/(Math.PI/24))*(Math.PI/24);
+ export const heading=side=>side==='w'?Math.PI-.30:.27;
+diff --git a/src/chamber.js b/src/chamber.js
+index 2e955c8..fca2538 100644
+--- a/src/chamber.js
++++ b/src/chamber.js
+@@ -13,7 +13,7 @@ import {EffectsSystem} from '/kg/effects.js';
+ // King's Gambit scene/view choreography is driven only by authoritative Riftboard snapshots.
+ const cache=new Map(), nearCache=new Map();
+ // Separate diffuse paint and metal; broad studio reflections are deliberately not baked into the albedo.
+-const artMat=[new T.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:.025}),new T.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.49}),new T.MeshBasicMaterial({vertexColors:true})];
++const artMat=[new T.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:.025}),new T.MeshStandardMaterial({vertexColors:true,roughness:.44,metalness:.56}),new T.MeshBasicMaterial({vertexColors:true})];
+ function unpack(parts){const out=new Map();let tris=0;for(const p of parts){const geo=new T.BufferGeometry();for(const [field,k,n] of [['position','pos',3],['normal','nor',3],['color','col',3],['uv','uv',2]])geo.setAttribute(field,new T.BufferAttribute(p[k],n));geo.computeBoundingSphere();out.set(p.leg+':'+p.mat,geo);tris+=p.pos.length/9}return {geos:out,tris}}
+ function baseFor(key){if(!cache.has(key))cache.set(key,unpack(buffersFor(key)));return cache.get(key)}
+ const shadowGeo=new T.PlaneGeometry(1.04,1.02);let contact;
+diff --git a/src/field-sculpt.mjs b/src/field-sculpt.mjs
+new file mode 100644
+index 0000000..b2580c7
+--- /dev/null
++++ b/src/field-sculpt.mjs
+@@ -0,0 +1,14 @@
++// Exhibition bases belong in the gallery. Field meshes retain articulated groups,
++// removing only geometry explicitly authored as a display plinth.
++import {miniature} from './roster.mjs';
++export const sole={wp:.102,wn:.091,wb:.088,wq:.092,wk:.102,bp:.092,bn:.093,bb:.092,bq:.092,bk:.092};
++export function fieldSculpt(side,type,tier='board'){
++ const m=miniature(side,type,tier),offset=sole[side+type];if(!offset)return m;
++ const g=[],spans=[];
++ for(let i=0;i<m.spans.length;i++){
++  const [start,name]=m.spans[i],end=m.spans[i+1]?.[0]??m.g.length;
++  if(name==='base'||start===end)continue;
++  spans.push([g.length,name]);for(let j=start;j<end;j+=10)
++   g.push(m.g[j],m.g[j+1]-offset,m.g[j+2],m.g[j+3],m.g[j+4],m.g[j+5],m.g[j+6],m.g[j+7],m.g[j+8],m.g[j+9]);
++ }return {g,spans};
++}
+diff --git a/src/finish-card.mjs b/src/finish-card.mjs
+new file mode 100644
+index 0000000..997f12b
+--- /dev/null
++++ b/src/finish-card.mjs
+@@ -0,0 +1,13 @@
++// Paint the authoritative result. This module never decides when a game ends.
++export function resultCard(text){
++ if(!text)return null;
++ const s=String(text),side=s.includes('Star Order wins')?'w':s.includes('Overworld wins')?'b':'';
++ const reason=/resignation/i.test(s)?'Resignation':/checkmate/i.test(s)?'Checkmate':s.split(' · ').at(-1);
++ return {side:side||'draw',label:side==='w'?'Star Order wins':side==='b'?'Overworld wins':'Draw',reason};
++}
++export function paintResult(el,text,session,delay=0){
++ const r=resultCard(text);if(!r){el.hidden=true;el.dataset.stamp='';return}
++ const stamp=session+':'+text;if(el.dataset.stamp===stamp)return;
++ el.dataset.stamp=stamp;el.dataset.realm=r.side;el.querySelector('small').textContent=r.reason;
++ el.querySelector('strong').textContent=r.label;el.style.setProperty('--arrival',Math.max(0,delay)+'ms');el.hidden=false;
++}
+diff --git a/src/index.html b/src/index.html
+index 9e30bbf..0725dec 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -28,5 +28,5 @@
+  <small id="track"></small><label class="cinema"><input id="camera" type="checkbox" checked> Capture camera</label>
+ </div><p class="orbit-hint">Slide two fingers to orbit and tilt. Pinch to zoom. With a mouse, drag to orbit and scroll to zoom. If your device is misread, hold Shift to orbit or Ctrl to zoom while scrolling over the board.</p><details id="log"><summary>Move log</summary><div id="history"></div></details><div id="piece-lens" role="button" tabindex="0" title="Inspect sculpture" hidden><img alt=""><div><small></small><strong></strong></div></div><div class="manage"><button id="resign" class="quiet">Resign</button><button id="leave" class="quiet">Leave match</button></div></div></div></section></div>
+ </section>
+-<section id="arena" hidden aria-label="Chess game"><div class="tableau" data-scene-phase="loading" aria-busy="true"><div class="scene-curtain" role="status"><span class="aperture-mark" aria-hidden="true"></span><span>Preparing the arena…</span></div><div id="clash" hidden><strong></strong><small></small></div><div id="board" role="group" aria-label="Chessboard. Use arrow keys to move between squares."></div></div><button type="button" id="home" aria-label="Menu" aria-controls="session-menu" title="Game menu (Escape)"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 4h14M2 11h14" stroke="currentColor" stroke-width="2"/></svg> Menu</button><div id="turn" aria-hidden="true"><strong></strong><span></span></div><div id="live" class="sr-only" role="status" aria-live="polite"></div></section>
++<section id="arena" hidden aria-label="Chess game"><div class="tableau" data-scene-phase="loading" aria-busy="true"><div class="scene-curtain" role="status"><span class="aperture-mark" aria-hidden="true"></span><span>Preparing the arena…</span></div><div id="clash" hidden><strong></strong><small></small></div><div id="board" role="group" aria-label="Chessboard. Use arrow keys to move between squares."></div></div><button type="button" id="home" aria-label="Menu" aria-controls="session-menu" title="Game menu (Escape)"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 4h14M2 11h14" stroke="currentColor" stroke-width="2"/></svg> Menu</button><aside id="finish-card" aria-hidden="true" hidden><i class="crest"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><g class="solar"><path d="m9 29 15 7 8-21 8 21 15-7-9 17H18z M19 51h26"/><circle cx="32" cy="10" r="3"/></g><g class="quartz"><path d="M9 25 19 15h26l10 10-23 29z M9 25h46 M19 15l5 10 8 29 8-29 5-10"/></g><g class="equal"><path d="M14 26h36M14 38h36"/></g></svg></i><small></small><strong></strong></aside><div id="turn" aria-hidden="true"><strong></strong><span></span></div><div id="live" class="sr-only" role="status" aria-live="polite"></div></section>
+ <dialog id="modal"><div id="dialogbody"></div><button id="close" class="mini">Close</button></dialog></main><script type="module" src="/app.js"></script></body></html>
+diff --git a/src/motion.mjs b/src/motion.mjs
+index 2a5003a..4cf9cec 100644
+--- a/src/motion.mjs
++++ b/src/motion.mjs
+@@ -64,7 +64,9 @@ export function sample(plan,t){
+ const levels={wp:[.914,.87,.661],wk:[1.02,.94,.66],wq:[.96,.90,.57],wb:[.65,.59,.38],
+  wn:[.81,.88,.705],wr:[1.03,.97,.41],bp:[.607,.5,.267],bn:[.477,.4,.31],
+  br:[.508,.46,.38],bb:[.845,.76,.46],bq:[.87,.80,.512],bk:[.89,.823,.524]};
+-export function pivot(key,part){
++import {sole} from './field-sculpt.mjs';
++export function pivot(key,part){const p=galleryPivot(key,part);if(!['base','body'].includes(part))p[1]-=sole[key]||0;return p}
++function galleryPivot(key,part){
+  const [neck,shoulder,hip]=levels[key],left=part[0]==='L';
+  switch(part){
+   case 'head':return [0,neck,key==='bn'?.163:key==='br'?.26:0];
+@@ -103,7 +105,13 @@ export function pose(key,phase=0,action={},selected=false){
+   right[2]+=.48*wind+.25*strike;left[2]-=key==='bb'?0:.36*wind;
+   body[1]+=(style==='spiral'?-.7:-.21)*wind+.26*strike;
+  }
+- const leg=(s)=>[s*stride*(low?.62:.39)+leap*(.34+s*.56)+.17*brace,0,0,max(0,s*stride)*.055+.075*leap];
++ // Compression and extension transfer the weight across the stance. Hooves
++ // travel in diagonal pairs; the metal walker takes a higher, heavier step.
++ const walk=low?.80:key==='wn'?.77:.64;
++ const leg=(s)=>[s*stride*walk+leap*(.34+s*.56)+.17*brace,0,s*stride*.026,
++  max(0,s*stride)*(low?.076:.10)+.075*leap];
++ body[2]+=(tower?0:.043)*stride; head[2]-=.035*stride;
++ left[0]+=.18*stride;right[0]-=.18*stride;
+  const L=leg(1),R=leg(-1);
+  return {body,head,left,right,L,R,Lback:R,Rback:L,base:[0,0,0,0]};
+ }
+@@ -153,3 +161,18 @@ export function debris(i,u,plan){
+  const y=(plan.victim==='bn'?.42:.65)+(i*31%23)*.107*dt-4.905*dt*dt;
+  return [x,y<0?-.14*y:y,z];
+ }
++
++// Broken contours radiate across the tile, never across the camera glass.
++// Angular facets belong to the Overworld; the Order draws swept plasma traces.
++export function contactArcs(plan,s){
++ const u=s.impact;if(!plan.victim||u<=0||u>=1)return [];
++ const out=[],voxel=plan.key[0]==='b',n=voxel?4:3;
++ for(let i=0;i<n;i++){
++  const curve=[],r=.15+.83*(1-(1-u)**2),az=plan.theta+i*2*PI/n+.23;
++  for(let j=0;j<=6;j++){
++   const f=j/6,a=az+f*(2*PI/n)*.71;
++   const k=voxel?r/(Math.abs(cos(a))+Math.abs(sin(a))):r;
++   curve.push([plan.target[0]+k*cos(a),.045+.065*sin(f*PI)*(1-u),plan.target[1]+k*sin(a)]);
++  }out.push(curve);
++ }return out;
++}
+diff --git a/src/posed-mesh.mjs b/src/posed-mesh.mjs
+index 8d08bcd..733c7c1 100644
+--- a/src/posed-mesh.mjs
++++ b/src/posed-mesh.mjs
+@@ -1,5 +1,5 @@
+ import {pivot,pose} from './motion.mjs';
+-import {miniature} from './roster.mjs';
++import {fieldSculpt as miniature} from './field-sculpt.mjs';
+ import {rasterMini} from './portrait.mjs';
+ import {heading,PW,PH} from './board-pose.mjs';
+ const cache=new Map();
+diff --git a/src/sculpt-geometry.mjs b/src/sculpt-geometry.mjs
+index ee51d3f..65afed5 100644
+--- a/src/sculpt-geometry.mjs
++++ b/src/sculpt-geometry.mjs
+@@ -1,6 +1,6 @@
+ import {pivot} from './motion.mjs';
+ // Figure geometry is independent of Three so an optional refinement can be built off-thread.
+-import {miniature} from './roster.mjs';
++import {fieldSculpt as miniature} from './field-sculpt.mjs';
+ import {materialId,faceAxis,projectUV} from './material-atlas.mjs';
+ const lut=Float32Array.from({length:1025},(_,i)=>{const x=i/1024;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+ const linear=x=>lut[Math.round(x*1024)];
+diff --git a/src/software-actions.mjs b/src/software-actions.mjs
+index f4bcd5c..c6a66f5 100644
+--- a/src/software-actions.mjs
++++ b/src/software-actions.mjs
+@@ -1,5 +1,5 @@
+ import {renderActor} from './posed-mesh.mjs';
+-import {trails,debris,phaseOf,clamp} from './motion.mjs';
++import {trails,contactArcs,debris,phaseOf,clamp} from './motion.mjs';
+ import {PW,PH} from './board-pose.mjs';
+ const work=new Map();
+ export function activeFigure(key,yaw,pitch,sq,action,selected){
+@@ -29,7 +29,10 @@ export function combatInk(c,project,plan,state){
+   }
+  }
+  if(p>0&&p<1){
+-  const g=c.createRadialGradient(X,Y,0,X,Y,B*.73);
++  for(const path of contactArcs(plan,state)){
++   const pts=path.map(pt=>project(...pt));c.beginPath();c.strokeStyle=band;c.globalAlpha=(1-p)**1.6;
++   c.lineWidth=Math.max(1,B*.026*(1-p));pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
++  }const g=c.createRadialGradient(X,Y,0,X,Y,B*.73);
+   g.addColorStop(0,'#fffcdd');g.addColorStop(.22,band);g.addColorStop(1,band+'00');
+   c.globalAlpha=(1-p)**5;c.fillStyle=g;c.fillRect(X-B,Y-B,2*B,2*B);
+   c.globalAlpha=clamp(1-p*p);
+diff --git a/src/style.css b/src/style.css
+index f8a413c..aeec583 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -114,3 +114,17 @@ body:not([data-view=session]) .mast{position:absolute;z-index:3;height:auto;top:
+ #detail-count{text-align:center;font-size:12px;color:#d5c4a5}
+ .orbits button{background:#293440;color:#f1e9d7;border:1px solid #e5cc9833;font-size:13px}
+ .orbits button[aria-pressed=true]{background:#dfc08a;color:#171d24}
++
++/* The match verdict is a finite motion sequence, not a persistent particle loop. */
++#finish-card{--foil:#fbd893;position:absolute;z-index:8;top:max(env(safe-area-inset-top),4.7rem);left:50%;transform:translateX(-50%);width:min(82vw,25rem);pointer-events:none;display:grid;place-items:center;padding:.7rem 1.2rem .95rem;color:#fff5e2;text-align:center;border-block:1px solid var(--foil);background:linear-gradient(90deg,transparent,#13151af5 18%,#171b23fb 50%,#13151af5 82%,transparent);clip-path:polygon(3% 0,97% 0,100% 50%,97% 100%,3% 100%,0 50%);animation:verdict-in .7s var(--arrival,0ms) both}
++#finish-card[hidden]{display:none}#finish-card[data-realm=b]{--foil:#80e8d4}#finish-card[data-realm=draw]{--foil:#d3cddf}
++#finish-card small{font:700 .69rem/1.6 system-ui;letter-spacing:.24em;text-transform:uppercase;color:var(--foil)}
++#finish-card strong{font:600 clamp(1.45rem,5vw,2.5rem)/1.15 Georgia,serif}
++#finish-card .crest{display:grid;place-items:center;color:var(--foil);width:2.7rem;height:2.7rem}
++#finish-card .crest svg{width:100%;height:100%;filter:drop-shadow(0 1px 5px #c0ac7755)}
++#finish-card .crest g{display:none}#finish-card[data-realm=w] .solar,#finish-card[data-realm=b] .quartz,#finish-card[data-realm=draw] .equal{display:block}
++#finish-card .crest path{stroke-dasharray:230;animation:sigil-inscribe .95s calc(var(--arrival,0ms) + .12s) both}
++@keyframes sigil-inscribe{from{stroke-dashoffset:230}to{stroke-dashoffset:0}}
++@keyframes verdict-in{from{opacity:0;transform:translate(-50%,-.6rem) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
++@media(max-height:520px){#finish-card{top:.5rem;width:min(48vw,21rem);grid-template-columns:2.7rem auto;text-align:left;padding:.4rem 1.8rem;column-gap:.6rem}#finish-card .crest{grid-row:span 2}#finish-card small,#finish-card strong{justify-self:start}}
++@media(prefers-reduced-motion:reduce){#finish-card,#finish-card .crest path{animation:none}}
+diff --git a/tests/field-presentation.mjs b/tests/field-presentation.mjs
+new file mode 100644
+index 0000000..3410468
+--- /dev/null
++++ b/tests/field-presentation.mjs
+@@ -0,0 +1,32 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {fieldSculpt} from '../src/field-sculpt.mjs';
++import {miniature} from '../src/roster.mjs';
++import {arrange,sample,HIT,contactArcs,pose} from '../src/motion.mjs';
++import {resultCard,paintResult} from '../src/finish-card.mjs';
++test('gallery retains mounts, mobile field meshes discard plinths and ground their silhouettes',()=>{
++ for(const side of 'wb')for(const role of 'pnbrqk'){
++  const {g,spans}=fieldSculpt(side,role);assert.equal(spans.some(p=>p[1]==='base'),role==='r');
++  assert(miniature(side,role).spans.some(p=>p[1]==='base'));
++  let min=Infinity;for(let i=1;i<g.length;i+=10)min=Math.min(min,g[i]);
++  assert(min>=-.001&&min<.01,side+role+' ground '+min);assert.equal(g.length%30,0);
++ }
++});
++test('walk transfers support between limbs, hit rings appear only after contact and settle',()=>{
++ for(const key of ['wp','bn','wn','bp']){
++  const [color,piece]=key;const m={color,piece,from:'d4',to:'e5'},p=arrange({...m,captured:'n'});
++  const left=pose(key,0,{moving:1,stride:.8}),right=pose(key,0,{moving:1,stride:-.8});
++  assert(left.L[3]>left.R[3]);assert(right.R[3]>right.L[3]);
++  for(const t of [0,HIT,.9,1])assert.equal(contactArcs(p,sample(p,t)).length,0);
++  const paths=contactArcs(p,sample(p,.57));assert.equal(paths.length,color==='w'?3:4);
++  assert(paths.flat(2).every(Number.isFinite));assert.equal(contactArcs(arrange(m),sample(arrange(m),.57)).length,0);
++ }
++});
++test('verdict reports the supplied outcome even on resignation and does not replay on repeated draws',()=>{
++ assert.equal(resultCard(null),null);assert.deepEqual(resultCard('Draw · stalemate'),{side:'draw',label:'Draw',reason:'stalemate'});
++ for(const [end,side] of [['Checkmate · Overworld wins','b'],['Star Order wins · resignation','w']]){
++  const texts={strong:{},small:{}},box={dataset:{},hidden:true,style:{setProperty(k,v){this[k]=v}},querySelector:k=>texts[k]};
++  paintResult(box,end,2,417);assert.equal(box.hidden,false);assert.equal(box.dataset.realm,side);assert.equal(box.style['--arrival'],'417ms');assert.match(texts.strong.textContent,/wins/);
++  paintResult(box,end,2,3000);assert.equal(box.style['--arrival'],'417ms');paintResult(box,null,3);assert.equal(box.hidden,true);
++ }
++});
+diff --git a/tests/solo.mjs b/tests/solo.mjs
+index d5e0529..a3c5dce 100644
+--- a/tests/solo.mjs
++++ b/tests/solo.mjs
+@@ -1,3 +1,4 @@
++import {paintResult} from '../src/finish-card.mjs';
+ import {material} from '../src/score.mjs';
+ import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {Worker as Thread} from 'node:worker_threads';import vm from 'node:vm';
+ import {Chess} from '../vendor/chess.js';import {profile,LEVELS,normalMove,computerTurn} from '../src/solo.mjs';
+@@ -33,7 +34,7 @@ function harness({saved,online}={}){
+  el('radio-w').value='w';el('radio-b').value='b';el('difficulty').value='4';
+  class W{constructor(){workers.push(this)}postMessage(g){this.input=g}terminate(){this.closed=true}}
+  const code=readFileSync(new URL('../src/app.js',import.meta.url),'utf8').replace(/^import .*?;\n/gm,'');
+- const href='https://riftboard.test/'+(online?'?room='+online.id:'');const ctx={changeView(){},sceneWait:()=>0,material,document:doc,Chess,profile,normalMove,computerTurn:(env,...a)=>computerTurn({...env,timer:()=>1,clear:()=>{}},...a),renderScene:s=>{scene=s},Worker:W,Image:class{},URL,location:new URL(href),history:{replaceState(){}},localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},setTimeout:()=>1,clearTimeout(){},fetch:async()=>new Response(JSON.stringify(online))};vm.createContext(ctx);vm.runInContext(code,ctx);
++ const href='https://riftboard.test/'+(online?'?room='+online.id:'');const ctx={paintResult,changeView(){},sceneWait:()=>0,material,document:doc,Chess,profile,normalMove,computerTurn:(env,...a)=>computerTurn({...env,timer:()=>1,clear:()=>{}},...a),renderScene:s=>{scene=s},Worker:W,Image:class{},URL,location:new URL(href),history:{replaceState(){}},localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},setTimeout:()=>1,clearTimeout(){},fetch:async()=>new Response(JSON.stringify(online))};vm.createContext(ctx);vm.runInContext(code,ctx);
+  const choose=(side,level)=>{el('practice').onclick();el('radio-w').checked=side==='w';el('radio-b').checked=side==='b';el('difficulty').value=level;el('solo-setup').onsubmit({preventDefault(){}})};
+  return {el,workers,values,choose,scene:()=>scene,click:(s)=>scene.tap(s),doc,docEv};
+ }
