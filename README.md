@@ -43,6 +43,10 @@ The zoom range is **0.67× to 4.5×** relative to the opening view. Spread two f
 
 ## The figures up close
 
+[![Live Solo match: the two detailed armies on the turf-and-steel board](art/screenshots/v9-live-duel.webp)](art/screenshots/v9-live-duel.webp)
+
+*Actual gameplay, captured from a public Solo match after White played b4. This 1,363 × 936 board export shows the browser’s software renderer from the Overworld side, not a mockup or GPU performance test.*
+
 Rotate behind the Star Order to see the Eclipse Lord’s mantle trim and the Vanguard’s ceramic field pack. On the opposite side, the pig now wears saddle straps and the Diamond Builder has a stepped cloak insignia. A warm key casts the shadows. Soft fill and a cool rim follow the camera as you orbit, to keep dark armour legible against the steel squares.
 
 The starting position uses **126,434 figure triangles** (119,528 in the previous release). When a figure is large enough on screen, the WebGL renderer can swap in a **4,100–14,158-triangle close sculpt**, prioritising the selected piece. A background worker builds these meshes; identical pieces share them. Small viewports can show up to four close figures with 24,000 extra triangles in total; wider views can show seven with 42,000 extra. The software renderer also uses higher-resolution views of the close sculpts: 260 × 317 pixels instead of 156 × 190.
