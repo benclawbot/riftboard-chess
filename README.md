@@ -1,12 +1,19 @@
 # Riftboard Chess
 
-[![The Star Order faces the Overworld above the Confluence](art/menu/riftboard-title-wide.webp)](https://riftboard-chess.benclawbot.chatgpt.site/)
+[![Riftboard Chess: the Star Order and Overworld meet across a violet rift](art/menu/riftboard-key-art.jpg)](https://riftboard-chess.benclawbot.chatgpt.site/)
 
 **[Play Riftboard Chess online →](https://riftboard-chess.benclawbot.chatgpt.site/)**
 
 Play an original, unofficial two-realm chess duel. Command sculpted space-opera miniatures or a voxel kingdom with a crowned builder, saddled pig, village scribe and blue-bannered keep. No franchise models, logos, soundtracks or game textures are included.
 
-The title illustration was drawn for Riftboard in separate [wide](art/menu/riftboard-title-wide.svg) and [portrait](art/menu/riftboard-title-portrait.svg) compositions. The banner above is the wide artwork, not a gameplay screenshot.
+The banner above is the main-menu artwork, not a gameplay screenshot. The in-game board and figures are rendered live.
+
+## The main menu, on desktop and phone
+
+<a href="art/screenshots/title-desktop.jpg"><img src="art/screenshots/title-desktop.jpg" alt="Desktop title screen with both armies, Play online, Solo and Field guide" width="74%"></a>
+<a href="art/screenshots/title-phone.jpg"><img src="art/screenshots/title-phone.jpg" alt="Portrait title screen with the entire illustration and both play buttons visible" width="23%"></a>
+
+Both are actual browser captures (1,363 × 936 and 390 × 844). Open either image for its full-size view. The illustration is confined to the title menu; the match keeps its own 3D environment.
 
 ## Start a duel
 
@@ -37,10 +44,6 @@ The match opens on a short loading screen until the first textured 3D frame is r
 
 The zoom range is **0.67× to 4.5×** relative to the opening view. Spread two fingers around a piece, or scroll the mouse wheel over it, to inspect that part of the board. Pinch inward or use Menu → Reset view for the full position.
 
-[![The Overworld faces the Star Order across the new meadow turf and matte-steel squares](art/screenshots/turf-and-steel.webp)](art/screenshots/turf-and-steel.webp)
-
-*Turf-and-steel board introduced in V8, shown from the Overworld side after White played e4. This is a board-only export from the browser’s software renderer, without menus. [Earlier arena screenshot](art/screenshots/confluence-arena.png).*
-
 ## The figures up close
 
 [![Live Solo match: the two detailed armies on the turf-and-steel board](art/screenshots/v9-live-duel.webp)](art/screenshots/v9-live-duel.webp)
@@ -51,19 +54,9 @@ Rotate behind the Star Order to see the Eclipse Lord’s mantle trim and the Van
 
 The starting position uses **126,434 figure triangles** (119,528 in the previous release). When a figure is large enough on screen, the WebGL renderer can swap in a **4,100–14,158-triangle close sculpt**, prioritising the selected piece. A background worker builds these meshes; identical pieces share them. Small viewports can show up to four close figures with 24,000 extra triangles in total; wider views can show seven with 42,000 extra. The software renderer also uses higher-resolution views of the close sculpts: 260 × 317 pixels instead of 156 × 190.
 
-[![Matched-camera comparison: four playable figures before and after](art/screenshots/board-sculpt-detail.webp)](art/screenshots/board-sculpt-detail.webp)
-
-*Close-up comparison from the game’s software piece renderer at matched camera angles. This is a figure study, not a screenshot of a match.*
-
 ## Inside the Foundry
 
-[![All twelve original playable sculptures, with studio lighting and surface finishes](art/screenshots/foundry-studies.jpg)](art/screenshots/foundry-studies.jpg)
-
 Inspect the large studio sculpts under **Field guide**. The saddled pig is the Overworld knight; the Azure Keep and the Nightwatch tower are the two rooks. The online board keeps lighter versions for phone play rather than drawing all thirty-two at showcase density.
-
-[![Earlier studio board, captured with the software fallback renderer](art/screenshots/foundry-board.png)](art/screenshots/foundry-board.png)
-
-*Earlier studio setting, shown for comparison. The current arena is The Confluence, above.*
 
 ## Material studio
 Eight original surface finishes share paired 2,048 × 1,024 color and packed height/roughness atlases (512 × 512 texels per swatch). The close camera and baked figure portraits sample the full master maps. The board GPU loads downfiltered 512 × 256 derivatives. No textures, models or sound effects from either franchise or reference game were used. Selected Kenney CC0 audio and attribution files are in `vendor/sfx`; upstream licenses remain in `vendor/kings` and `vendor/three`.

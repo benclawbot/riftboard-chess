@@ -40,3 +40,49 @@ body[data-view=board]{height:100vh;height:100dvh;overflow:hidden;overscroll-beha
 #arena .scene-curtain{display:none}#arena [data-scene-phase=loading] .scene-curtain{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#f2dec0;font:600 .93rem system-ui;letter-spacing:.055em;background:radial-gradient(ellipse at 50% 45%,#303940 0,#1a222b 47%,#10141b 100%);pointer-events:auto}
 #arena [data-scene-phase=loading]>canvas,#arena [data-scene-phase=loading]>#board,#arena [data-scene-phase=loading]>figure{visibility:hidden;pointer-events:none}
 .aperture-mark{width:40px;height:40px;display:block;transform:rotate(45deg);border:1px solid #ccb785;background:conic-gradient(#8eaa68 25%,#252a2f 0 50%,#8eaa68 0 75%,#252a2f 0);box-shadow:0 0 0 5px #20282e,0 0 0 6px #ae956733}
+
+body:not([data-view=session]) :is(.session-keyart,.session-keyshade){display:none}
+body[data-view=session] .session-keyart{background:center/cover url("/assets/menu/riftboard-title-wide.webp") no-repeat}
+@media(max-width:700px) and (orientation:portrait){body[data-view=session] .session-keyart{background-image:url("/assets/menu/riftboard-title-portrait.webp")}}
+
+/* Supplied title artwork is already lettered. Preserve its whole frame
+   and reserve independent space for actions, including in wide phone layouts. */
+body:not([data-view=session]) #lobby .club, #front .signature{display:none}
+#lobby:has(#front:not([hidden])){background:
+  radial-gradient(ellipse at 0% 58%,#332236 0,transparent 49%),
+  radial-gradient(ellipse at 100% 57%,#273831 0,transparent 47%),#0a0b15}
+body:not([data-view=session]) #lobby .shell{width:100%;padding:0;min-height:100svh}
+body:not([data-view=session]) .mast{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));height:auto}
+#front.front{width:100%;padding:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}
+#front .poster-frame{width:100%;position:relative;display:grid;place-items:center;overflow:hidden}
+#front .title-poster{display:block;width:100%;height:auto;max-height:calc(100svh - 5.5rem - env(safe-area-inset-bottom));object-fit:contain;object-position:center bottom}
+#front .title-case{max-width:100%;width:min(31rem,100%);padding:0 max(1rem,env(safe-area-inset-right)) 0 max(1rem,env(safe-area-inset-left));display:block}
+#front .choices{display:flex;justify-content:center;gap:.8rem;width:100%;margin:0;padding:1rem 0 max(1rem,env(safe-area-inset-bottom));align-items:center}
+#front .choices>button{flex:1;max-width:12rem;min-height:48px}
+#front .synopsis{display:none}
+#front:has(#login:not([hidden])) #subtitle,#front:has(#solo-setup:not([hidden])) #subtitle{display:block;color:#eee8ef;font:.92rem/1.45 system-ui;text-align:center;margin:.65rem auto 0;max-width:40ch}
+#front:has(#choices[hidden]) .title-poster{max-height:calc(100svh - 20rem)}
+#front #solo-setup,#front #login{width:100%;max-width:100%;margin:.6rem auto .8rem}
+#front .entry input{flex:1;max-width:none}
+#front #lerr:not(:empty){text-align:center;margin:.4rem auto}
+@media(orientation:portrait){
+  #front.front{padding-top:max(3.5rem,env(safe-area-inset-top));padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+  #front .poster-frame{box-shadow:0 1px 0 #b79dc334,0 1.2rem 3rem -1rem #030208}
+  #front .choices{margin-top:.55rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #front:has(#choices[hidden]){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(15.8rem,.9fr);align-content:center;align-items:center;padding:3.25rem 12px 12px;gap:12px}
+  #front:has(#choices[hidden]) .title-case{grid-column:2;grid-row:1;padding:0}
+  #front:has(#choices[hidden]) .title-poster{max-height:calc(100svh - 4.1rem)}
+  #front:has(#choices[hidden]) #subtitle{margin-top:0}
+  #front #solo-setup{margin:.4rem auto;padding:.6rem .8rem .16rem}
+  #front #solo-setup fieldset{margin-bottom:.5rem}
+}
+@media(orientation:portrait){
+  /* Fill a tall screen with colors from the same illustration rather than
+     zooming the only readable, complete composition off either edge. */
+  #front.front{isolation:isolate;overflow:hidden}
+  #front::before{content:"";position:absolute;inset:-32px;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,#0c0d19aa,#0c0c185d 42%,#090b15cc),url('/assets/menu/riftboard-key-art.jpg') center 68%/cover no-repeat;
+    filter:blur(26px) saturate(.76);opacity:.75}
+}
