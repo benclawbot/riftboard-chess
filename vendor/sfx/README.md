@@ -1,0 +1,3 @@
+# Chess Foley
+Kenney Impact Sounds 1.0, Sci-Fi Sounds 1.0 and RPG Audio, CC0 1.0. All included recordings are distributed under the unmodified per-pack license texts in this directory. Source packs: https://kenney.nl/assets/impact-sounds , https://kenney.nl/assets/sci-fi-sounds , https://kenney.nl/assets/rpg-audio . Retrieved via https://github.com/GeorgeQLe/assets-sfx-combat at 9662dc1bed3b06ae753045915f9accfac044c7ce.
+Local aliases: metal = impactMetal_medium_002; wood = impactWood_heavy_001; step = footstep_wood_000; glass = impactGlass_light_000; swish = knifeSlice; bolt = laserSmall_002; pulse = forceField_000. No music or proprietary game audio included.
