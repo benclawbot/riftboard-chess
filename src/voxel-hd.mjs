@@ -15,11 +15,11 @@ const PAL={ink:'#272330',brass:'#bf8245',gold:'#f4b95e',light:'#ffe29a',darkgold
 const color=k=>PAL[k]||k;
 export function voxelHD(type,quality='board'){
  if(!'prnbqk'.includes(type)||type.length!==1)throw new Error('Unknown Overworld miniature');
- const hi=quality==='high', m=shop(),F=(v,c,k=0)=>m.face(v,color(c),k),L=(x,y,z,l,c,n,k=0)=>m.lat(x,y,z,l,color(c),n,k);
+ const hi=quality==='high', near=quality==='near', dressed=hi||near, m=shop(),F=(v,c,k=0)=>m.face(v,color(c),k),L=(x,y,z,l,c,n,k=0)=>m.lat(x,y,z,l,color(c),n,k);
  // Non-indexed, outward wound layers. Profiles change macro silhouettes; close LOD
  // restores radiused edge bands and hardware rather than subdividing flat faces.
  function hull(rings,c,k=0){let n=rings[0].length;for(let j=1;j<rings.length;j++)for(let i=0;i<n;i++){let a=(i+1)%n;F([rings[j-1][i],rings[j][i],rings[j][a],rings[j-1][a]],c,k)}F(rings[0],c,k);F(rings.at(-1).slice().reverse(),c,k)}
- function B(x,y,z,w,h,d,c,k=0,bev=.011){let r=M.min(bev,w*.22,d*.22,h*.23),segs=hi?3:1;
+ function B(x,y,z,w,h,d,c,k=0,bev=.011){let r=M.min(bev,w*.22,d*.22,h*.23),segs=hi?3:near?2:1;
    if(bev<=0||(!hi&&(M.min(w,h,d)<.065||bev<=.006))||(hi&&type==='r'&&M.min(w,h,d)<.019&&bev<=.005)){m.box(x,y,z,w,h,d,color(c),k);return}
    const ring=(dy,s)=>{let a=[],rx=w/2-r,rz=d/2-r;for(let j=0;j<4;j++){let cx=x+(j===0||j===3?rx:-rx),cz=z+(j<=1?rz:-rz);for(let i=0;i<=segs;i++){let t=(j+i/segs)*M.PI/2;a.push([cx+s*M.cos(t),y+dy,cz+s*M.sin(t)])}}return a};
    let rr=r*.14,t=r*M.SQRT1_2;hull(hi?[ring(0,rr),ring(r-t,t),ring(r,r),ring(h-r,r),ring(h-r+t,t),ring(h,rr)]:[ring(0,rr),ring(r,r),ring(h-r,r),ring(h,rr)],c,k)}
@@ -28,15 +28,15 @@ export function voxelHD(type,quality='board'){
  const bits=[[x-w*.46,y+h*.50,Z],[x,y+h*.93,Z],[x+w*.46,y+h*.50,Z],[x,y+h*.07,Z]];
  for(let i=0;i<4;i++)F([bits[(i+1)%4],bits[i],a],i===0?'frost':i===1?c:i===2?'turq':'aqua',1)}
  function stitch(x1,x2,y,z,c,n){for(let i=0;i<n;i++)pix(x1+(x2-x1)*(i+.5)/n,y,z,.012,.006,c)}
- function base(){const n=hi?64:28;L(0,0,0,[[0,.331],[.007,.35],[.019,.374],[.039,.379],[.05,.369],[.064,.351],[.076,.342],[.084,.32]],'darkstone',n,1);L(0,.031,0,[[0,.38],[.008,.38],[.012,.375]],'brass',n,1);L(0,.075,0,[[0,.334],[.009,.329],[.016,.315]],'leather',n);
- if(hi)for(let i=0;i<32;i++){let t=i*TAU/32;B(.349*M.cos(t),.063,.349*M.sin(t),.011,.006,.011,'gold',1,.002)}}
- function limb(x,y,z,w,h,c,boot){B(x,y,z,w,h,.145,c);if(boot){B(x,.092,z+.024,w+.026,.124,.214,'shoe');B(x,.098,z+.033,w+.033,.027,.206,'leather');B(x,.181,z+.055,w+.022,.030,.15,'chest');if(hi){pix(x,.185,z+.132,.05,.016,'brass');stitch(x-w/2,x+w/2,.151,z+.127,'russet',5)}}}
+ function base(){const n=hi?64:near?44:28;L(0,0,0,[[0,.331],[.007,.35],[.019,.374],[.039,.379],[.05,.369],[.064,.351],[.076,.342],[.084,.32]],'darkstone',n,1);L(0,.031,0,[[0,.38],[.008,.38],[.012,.375]],'brass',n,1);L(0,.075,0,[[0,.334],[.009,.329],[.016,.315]],'leather',n);
+ if(dressed)for(let i=0;i<32;i++){let t=i*TAU/32;B(.349*M.cos(t),.063,.349*M.sin(t),.011,.006,.011,'gold',1,.002)}}
+ function limb(x,y,z,w,h,c,boot){B(x,y,z,w,h,.145,c);if(boot){B(x,.092,z+.024,w+.026,.124,.214,'shoe');B(x,.098,z+.033,w+.033,.027,.206,'leather');B(x,.181,z+.055,w+.022,.030,.15,'chest');if(dressed){pix(x,.185,z+.132,.05,.016,'brass');stitch(x-w/2,x+w/2,.151,z+.127,'russet',5)}}}
  function face(x,y,z,style='king'){// raw head with distinct low-relief nose, eyelids, ears and brow shapes
  const s=style==='scribe';B(x,y,z,.343,.307,.285,'face',0,.012);
  for(const sign of [-1,1]){B(x+sign*.175,y+.112,z-.004,.041,.093,.075,'cheek',0,.007);
  pix(x+sign*.084,y+.147,z+.144,.071,.032,'eye');pix(x+sign*.077,y+.146,z+.15,.031,.034,s?'jade':style==='queen'?'mossD':'denim');
  pix(x+sign*.078,y+.171,z+.153,.076,.014,'hair');
- if(hi){pix(x+sign*.075,y+.160,z+.157,.009,.009,'frost');pix(x+sign*.098,y+.096,z+.148,.044,.012,'cheek');pix(x+sign*.125,y+.100,z+.149,.016,.012,'nose')}}
+ if(dressed){pix(x+sign*.075,y+.160,z+.157,.009,.009,'frost');pix(x+sign*.098,y+.096,z+.148,.044,.012,'cheek');pix(x+sign*.125,y+.100,z+.149,.016,.012,'nose')}}
  B(x,y+(s?.079:.099),z+.151,s?.089:.05,s?.092:.048,s?.084:.037,'nose');
  pix(x,y+.053,z+.145,.059,.011,'beard');if(style==='king'){for(const sign of [-1,1]){pix(x+sign*.115,y+.020,z+.146,.093,.062,'beard');pix(x+sign*.142,y+.074,z+.145,.041,.068,'beard')}pix(x,y+.009,z+.146,.245,.029,'beard')}
  }
@@ -54,7 +54,7 @@ export function voxelHD(type,quality='board'){
  face(0,.89,0);B(0,1.14,-.006,.352,.093,.296,'hair');B(0,1.195,0,.371,.084,.316,'darkgold',1);B(0,1.206,0,.384,.051,.329,'gold',1);
  for(let i=-1;i<=1;i++){let x=i*.128,h=i===0?.139:.088;B(x,1.247,.111,.069,h,.083,'brass',1);B(x,1.256,.123,.051,h*.78,.072,'gold',1);jewel(x,1.250,.156,.042,.041,'aqua')}
  for(let s of [-1,1]){B(s*.147,1.25,-.099,.057,.086,.066,'gold',1)}
- jewel(0,1.251,.163,.068,.075,'aqua');if(hi){stitch(-.149,.149,.533,.123,'gold',7);for(let i=0;i<7;i++)pix(-.108+i*.036,1.223,.168,.012,.012,'light')}}
+ jewel(0,1.251,.163,.068,.075,'aqua');if(dressed){stitch(-.149,.149,.533,.123,'gold',7);for(let i=0;i<7;i++)pix(-.108+i*.036,1.223,.168,.012,.012,'light')}}
  function queen(){limb(-.086,.174,-.035,.137,.365,'slate',true);limb(.090,.174,.05,.137,.365,'slate',true);B(0,.469,0,.324,.409,.207,'mossD');B(0,.482,.009,.343,.062,.221,'leather');B(-.099,.445,.093,.132,.105,.085,'chest');B(-.112,.48,.143,.108,.043,.02,'russet');jewel(-.102,.48,.157,.033,.028,'aqua');
  B(0,.815,-.004,.336,.078,.223,'leaf');strap(-.151,.789,.108,.537,.115,.055,'umber');strap(-.145,.795,.116,.545,.122,.031,'russet');
  for(let s of [-1,1]){let x=.203*s;B(x,.641,.016,.112,.177,.144,'mossD');B(x,.762,.002,.135,.083,.159,'leaf');B(x,.643,.023,.124,.035,.15,'vellum');B(x,.546,.049,.107,.1,.131,'face')}
@@ -69,7 +69,7 @@ export function voxelHD(type,quality='board'){
  for(let i=0;i<7;i++)B(-.209-.013*i,.544+i*.052,.132,.045,.068,.047,i%2?'leather':'chest',0,.004);
  for(let i=-2;i<=2;i++){let x=-.287+i*.045;B(x,.880-.026*M.abs(i),.13,.06,.055,.063,'turq',1,.006);pix(x,.898-.026*M.abs(i),.166,.047,.022,'aqua')}
  B(.224,.413,.085,.102,.104,.103,'brass',1);B(.224,.429,.092,.108,.069,.104,'amber',2);B(.224,.40,.083,.121,.018,.117,'darkgold',1);
- for(let s of [-1,1])B(.224+s*.048,.429,.141,.014,.070,.012,'darkgold',1);if(hi)stitch(-.14,.14,.5,.123,'vellum',8)}
+ for(let s of [-1,1])B(.224+s*.048,.429,.141,.014,.070,.012,'darkgold',1);if(dressed)stitch(-.14,.14,.5,.123,'vellum',8)}
  function scribe(){limb(-.078,.175,.014,.128,.30,'denim',true);limb(.085,.175,-.019,.128,.30,'denim',true);
  for(let i=0;i<7;i++){let x=(i-3)*.051,z=i%2?.006:-.006;B(x,.247+M.abs(3-i)*.009,z,.060,.53,.244,i%3?'plum':'berry');pix(x,.273+M.abs(3-i)*.009,.13+z,.040,.029,'brass')}
  B(0,.61,-.002,.344,.231,.226,'plum');B(0,.581,.001,.358,.045,.253,'darkgold',1);B(0,.807,.002,.325,.045,.213,'vellum');
@@ -81,7 +81,7 @@ export function voxelHD(type,quality='board'){
  for(let s of [-1,1]){for(let i=0;i<4;i++)B(s*(i*.031+.019),.675+i*.007,.192,.032,.109,.035,'vellum',0,.003);
  B(s*.069,.66,.19,.141,.026,.061,'leather');for(let j=0;j<3;j++)pix(s*.067,.706+j*.02,.215,.086-j*.009,.005,'leather')}
  pix(.046,.652,.22,.019,.077,'berry');B(.236,.669,.102,.014,.239,.018,'chest');for(let i=0;i<4;i++)B(.235+i*.012,.849+i*.026,.102,.028,.043,.023,i%2?'frost':'paper');
- if(hi){for(let j=0;j<5;j++)pix(-.13+j*.061,1.15,.154,.012,.012,'light');stitch(-.155,.155,.582,.130,'brass',6)}}
+ if(dressed){for(let j=0;j<5;j++)pix(-.13+j*.061,1.15,.154,.012,.012,'light');stitch(-.155,.155,.582,.130,'brass',6)}}
 function pig(){ // Saddle animal, head raised, one forefoot lifted.
  for(let s of [-1,1])for(let f of [-1,1]){let lift=(s===-1&&f===1)?.075:0,z=f*.162+(lift?.042:0),x=s*.127;
  B(x,.097+lift,z,.125,.226,.127,'rose',0,.019);B(x,.122+lift,z+.005,.129,.192,.129,'pink',0,.015);
@@ -103,17 +103,17 @@ function pig(){ // Saddle animal, head raised, one forefoot lifted.
  B(0,.527,.343,.229,.129,.096,'rose',0,.018);B(0,.548,.369,.213,.095,.081,'snout',0,.013);
  for(let s of [-1,1])B(s*.06,.574,.409,.038,.038,.008,'umber',0,.003);
  B(.115,.474,-.33,.052,.072,.054,'pink');B(.14,.52,-.335,.074,.041,.05,'blush');B(.169,.478,-.336,.023,.055,.046,'rose');
- if(hi){for(let s of [-1,1])for(let i=0;i<5;i++){B(s*.198,.369+(i%2)*.015,-.235+i*.025,.008,.012,.023,'snout',0,.002);pix(s*(.12+i*.008),.610,.345,.009,.009,'rose')}
+ if(dressed){for(let s of [-1,1])for(let i=0;i<5;i++){B(s*.198,.369+(i%2)*.015,-.235+i*.025,.008,.012,.023,'snout',0,.002);pix(s*(.12+i*.008),.610,.345,.009,.009,'rose')}
  stitch(-.10,.10,.556,.083,'vellum',6)}}
  function stalker(){for(let s of [-1,1])for(let f of [-1,1]){let z=f*.104+(s*f<0?.020:0),x=s*.11;B(x,.092,z,.154,.194,.151,'mossD');B(x,.097,z+.014,.166,.069,.164,'leaf');B(x,.151,z,.153,.110,.152,'moss');for(let t of [-1,1])pix(x+t*.037,.103,z+.1,.039,.031,'lime')}
  B(0,.255,0,.253,.376,.233,'mossD');B(0,.275,0,.246,.339,.237,'leaf');
  // Inlaid lichen scales, never on top of the carved expression.
  function scaleGrid(x,y,z,w,h,d,nx,ny,seed){let pal=['moss','leaf','fern','grass','mossD','moss','fern'];pal[3]='#80ac61';
  let hash=(i,j,k)=>{let t=M.sin((i+seed)*82.4+j*47.79+k*9.15)*43758;return t-M.floor(t)};
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let h0=hash(i,j,1),side=hash(j,i,3);if(h0<(hi?.53:.70))continue;let xx=x+(i+.5)*w/nx-w/2,yy=y+j*h/ny;let hh=h/ny*.94,ww=w/nx*.90;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let h0=hash(i,j,1),side=hash(j,i,3);if(h0<(hi?.53:near?.57:.70))continue;let xx=x+(i+.5)*w/nx-w/2,yy=y+j*h/ny;let hh=h/ny*.94,ww=w/nx*.90;
  if(!(seed===6&&xx>-.142&&xx<.142&&j>0&&j<ny-1))pix(xx,yy,z+d*.5+.003,ww,hh,pal[(h0*11|0)%7],hi?.011:.004);
  B((i%2?1:-1)*(w/2+.001),yy,z+(side-.5)*d*.89,.006,hh,ww,pal[(h0*19|0)%7],0,0);
- if(hi)pix(-xx,yy,z-d*.5-.002,ww*.8,hh,pal[(h0*23|0)%7])}}
+ if(dressed)pix(-xx,yy,z-d*.5-.002,ww*.8,hh,pal[(h0*23|0)%7])}}
  scaleGrid(0,.281,0,.249,.325,.241,hi?9:5,hi?12:6,4);
  B(0,.602,.004,.380,.36,.347,'moss',0,.015);B(0,.939,.002,.361,.046,.326,'fern');
  scaleGrid(0,.616,.003,.381,.321,.348,hi?11:7,hi?9:6,6);
@@ -123,7 +123,7 @@ function pig(){ // Saddle animal, head raised, one forefoot lifted.
  // Asymmetric stone-and-moss crown: ruin golem, never a recoloured pawn.
  for(let [x,z,h] of [[-.13,-.08,.056],[-.11,-.113,.087],[-.045,-.10,.043],[.132,.068,.049],[.154,.087,.065]])B(x,.979,z,.043,h,.046,h>.06?'jade':'mossD',0,.004);
  B(-.126,.397,.004,.031,.103,.148,'turq',1);B(.124,.361,.032,.037,.102,.110,'leaf');jewel(0,.431,.122,.075,.086,'jade','mossD');
- if(hi)for(let i=0;i<11;i++){let xx=-.146+(i%5)*.065,zz=-.096+((i*3)%5)*.043;B(xx,.981,zz,.022,.006,.028,i%2?'lime':'leaf',0,.001)}}
+ if(dressed)for(let i=0;i<11;i++){let xx=-.146+(i%5)*.065,zz=-.096+((i*3)%5)*.043;B(xx,.981,zz,.022,.006,.028,i%2?'lime':'leaf',0,.001)}}
  function keep(){// A squat keep of pale, individually dressed blocks. Front is +Z.
  const stone=['#a6a699','#babbac','#b2b4a6','#c3c2b0','#9aa094','#b6b7ac'];
  const mortar='#7e847c',rim='#c9c8b7',dark='#4e5049',oak='#79634b',shut='#443f35';
@@ -183,10 +183,30 @@ function pig(){ // Saddle animal, head raised, one forefoot lifted.
  B(.293,.372,-.063,.013,.02,.138,'umber');B(.292,.456,-.067,.055,.035,.154,oak);
  for(let a of [-1,1])for(let k=0;k<3;k++){let x=a*(.21+.033*k),z=.207-k*.038;B(x,.142,z,.081,.066+.02*(k%2),.083,k%2?'moss':'leaf',0,.006);
   B(x-.014,.196+.010*(k%2),z+.007,.053,.035,.048,'fern',0,.006);
-  if(hi)for(let j=0;j<3;j++)pix(x+(j-1)*.014,.166+(j%2)*.013,z+.044,.011,.008,j%2?'lime':'mossD')}
+  if(dressed)for(let j=0;j<3;j++)pix(x+(j-1)*.014,.166+(j%2)*.013,z+.044,.011,.008,j%2?'lime':'mossD')}
  }
  base();({p:stalker,r:keep,n:pig,b:scribe,q:queen,k:king})[type]();
- if(hi){
+ // Distinct back-three-quarter reads from the home rank; larger shapes survive phone downsampling.
+ const rear=(x,y,z,w,h,d,c,k=0)=>B(x,y,z,w,h,d,c,k,.003);
+ if(type==='n'){
+   rear(0,.575,-.181,.255,.053,.013,'leather');for(let a of [-1,1]){
+    rear(a*.103,.56,-.190,.019,.070,.014,'brass',1);rear(a*.106,.584,-.196,.03,.013,.009,'vellum');
+    for(let j=0;j<3;j++)rear(a*.184,.370+j*.031,-.229,.018,.017,.045,j%2?'turq':'gold',1);}
+ }else if(type==='k'){
+   // Stepped diamond appliqué over the middle of the coronation cloak.
+   for(let j=0;j<5;j++){let y=.55+j*.034,r=(2-M.abs(j-2))*.041;
+    for(let x of new Set([-r,r]))rear(x,y,-.143,.042,.036,.016,'brass',1);}
+   rear(0,.612,-.155,.048,.047,.013,'aqua',1);
+ }else if(type==='b'){
+   rear(.043,.64,-.134,.154,.120,.048,'leather');rear(.043,.712,-.155,.159,.031,.022,'vellum');rear(.045,.679,-.169,.025,.042,.014,'brass',1);
+ }else if(type==='q'){
+   rear(-.078,.583,-.130,.130,.156,.066,'chest');rear(-.078,.691,-.161,.143,.049,.026,'leather');rear(-.081,.655,-.178,.028,.044,.012,'gold',1);
+ }else if(type==='r'){
+   for(let x of [-.133,.132]){rear(x,.397,-.247,.062,.201,.015,'denim');rear(x,.498,-.258,.042,.060,.009,'brass',1);}
+ }else if(type==='p'){
+   for(let j=0;j<5;j++){rear(-.095+j*.035,.793+.024*Math.sin(j),-.174,.035,.037,.017,j%2?'leaf':'fern');}
+ }
+ if(dressed){
  // Blocks of inlay are actual relief. The narrow colored patterns are composed
  // in silhouette instead of increasing tessellation on flat voxel surfaces.
  const sigil=(cx,y,z,pitch,rows,colors)=>rows.forEach((row,j)=>[...row].forEach((ch,i)=>{

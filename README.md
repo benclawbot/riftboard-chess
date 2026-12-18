@@ -39,7 +39,17 @@ The zoom range is **0.67× to 4.5×** relative to the opening view. Spread two f
 
 [![The Overworld faces the Star Order across the new meadow turf and matte-steel squares](art/screenshots/turf-and-steel.webp)](art/screenshots/turf-and-steel.webp)
 
-*Current Solo match from the Overworld side, after White played e4. This is a board-only export from the browser’s software renderer, without menus. [Earlier arena screenshot](art/screenshots/confluence-arena.png).*
+*Turf-and-steel board introduced in V8, shown from the Overworld side after White played e4. This is a board-only export from the browser’s software renderer, without menus. [Earlier arena screenshot](art/screenshots/confluence-arena.png).*
+
+## The figures up close
+
+Rotate behind the Star Order to see the Eclipse Lord’s mantle trim and the Vanguard’s ceramic field pack. On the opposite side, the pig now wears saddle straps and the Diamond Builder has a stepped cloak insignia. A warm key casts the shadows. Soft fill and a cool rim follow the camera as you orbit, to keep dark armour legible against the steel squares.
+
+The starting position uses **126,434 figure triangles** (119,528 in the previous release). When a figure is large enough on screen, the WebGL renderer can swap in a **4,100–14,158-triangle close sculpt**, prioritising the selected piece. A background worker builds these meshes; identical pieces share them. Small viewports can show up to four close figures with 24,000 extra triangles in total; wider views can show seven with 42,000 extra. The software renderer also uses higher-resolution views of the close sculpts: 260 × 317 pixels instead of 156 × 190.
+
+[![Matched-camera comparison: four playable figures before and after](art/screenshots/board-sculpt-detail.webp)](art/screenshots/board-sculpt-detail.webp)
+
+*Close-up comparison from the game’s software piece renderer at matched camera angles. This is a figure study, not a screenshot of a match.*
 
 ## Inside the Foundry
 
