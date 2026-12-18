@@ -34,3 +34,9 @@ body[data-view=board]{height:100vh;height:100dvh;overflow:hidden;overscroll-beha
 .solo-actions{justify-content:flex-start;gap:.65rem;margin-top:.75rem}.solo-actions button{flex:1}#cancel-solo{min-height:40px;padding-left:0}
 @media(max-width:700px) and (orientation:portrait){body[data-panel=solo] .title-case{padding-top:12vh}body[data-panel=solo] .front{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 @media(max-height:540px) and (orientation:landscape){body[data-panel=solo] .title-case{width:100%;max-width:100%;display:grid;grid-template-columns:1fr 1.2fr;column-gap:1.3rem;align-content:center}body[data-panel=solo] #solo-setup{grid-column:2;grid-row:1/5;margin:0}body[data-panel=solo] .front{padding-block:5px}}
+
+/* The board is never painted to the eye as DOM → illustration → GPU. The outer
+   Menu button stays operable and this curtain has no input or permanent chrome. */
+#arena .scene-curtain{display:none}#arena [data-scene-phase=loading] .scene-curtain{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#f2dec0;font:600 .93rem system-ui;letter-spacing:.055em;background:radial-gradient(ellipse at 50% 45%,#303940 0,#1a222b 47%,#10141b 100%);pointer-events:auto}
+#arena [data-scene-phase=loading]>canvas,#arena [data-scene-phase=loading]>#board,#arena [data-scene-phase=loading]>figure{visibility:hidden;pointer-events:none}
+.aperture-mark{width:40px;height:40px;display:block;transform:rotate(45deg);border:1px solid #ccb785;background:conic-gradient(#8eaa68 25%,#252a2f 0 50%,#8eaa68 0 75%,#252a2f 0);box-shadow:0 0 0 5px #20282e,0 0 0 6px #ae956733}

@@ -33,11 +33,13 @@ The board sits on a broken basalt island above a cloud sea. Star Order’s half 
 ### Turf and blackened steel
 The light squares are meadow turf with mottled sod and individually drawn grass blades. Dark squares are matte, powder-coated steel with a recessed edge and four inset fasteners. The original land textures follow the orientation of rock, timber, foliage and metal faces in both renderers. Look for ledges in the basalt, timber and tile courses on the cottage, and observation windows on the spires.
 
+The match opens on a short loading screen until the first textured 3D frame is ready. If WebGL, an asset, or the renderer fails to become ready within 6.5 seconds of active waiting, the software renderer takes over instead. Slow startup never swaps an already-visible fallback to the GPU scene.
+
 The zoom range is **0.67× to 4.5×** relative to the opening view. Spread two fingers around a piece, or scroll the mouse wheel over it, to inspect that part of the board. Pinch inward or use Menu → Reset view for the full position.
 
-[![The Confluence floating chess arena in the live game](art/screenshots/confluence-arena.png)](art/screenshots/confluence-arena.png)
+[![The Overworld faces the Star Order across the new meadow turf and matte-steel squares](art/screenshots/turf-and-steel.webp)](art/screenshots/turf-and-steel.webp)
 
-*Arena detail captured in the previous layout; the current game opens edge-to-edge with only Menu visible.*
+*Current Solo match from the Overworld side, after White played e4. This is a board-only export from the browser’s software renderer, without menus. [Earlier arena screenshot](art/screenshots/confluence-arena.png).*
 
 ## Inside the Foundry
 

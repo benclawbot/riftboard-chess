@@ -1,3 +1,4 @@
+import {heading} from './board-pose.mjs';
 import {SKINS,surfaceCanvas,reliefCanvas} from './arena-surfaces.mjs';
 import {createOrbit,optics,bindOrbit,FOV,TARGET_Y,mapBoardTap} from './board-camera.mjs';
 import {materialId,faceAxis,projectUV} from './material-atlas.mjs';
@@ -28,9 +29,11 @@ function boardFinish(board,renderer){
 }
 function terrainAtlas(){const c=document.createElement('canvas');c.width=512;c.height=256;const a=c.getContext('2d');
  for(let i=2;i<SKINS.length;i++)a.drawImage(surfaceCanvas(SKINS[i]),(i%4)*128,(i>>2)*128);const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.NoColorSpace;return tex}
-export function mount(panel,cv,onLost,makeRenderer=(cfg)=>new T.WebGLRenderer(cfg),orbit=createOrbit()){
+export function mount(panel,cv,onLost,makeRenderer=(cfg)=>new T.WebGLRenderer(cfg),orbit=createOrbit(),onPresented=()=>{}){
  const renderer=makeRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'low-power'}),scene=new T.Scene(),camera=new T.PerspectiveCamera(FOV,1,.1,100),board=new BoardView(),fx=new EffectsSystem(),tweens=new TweenManager(),army=new T.Group(),ray=new T.Raycaster(),low=matchMedia('(prefers-reduced-motion: reduce)'),memo=new Map();let width=0,height=0,o,session,lastFen,lastMoveCount=-1,prev=new Map(),active=false,when=0,animUntil=0,serial=0,disposed=false;
- if(typeof document.createElementNS==='function'){let loader=new T.TextureLoader(),colorMap=loader.load('/art/finish-color.png',()=>wake()),relief=loader.load('/art/finish-relief.png',()=>wake());colorMap.colorSpace=T.SRGBColorSpace;for(let m of artMat.slice(0,2)){m.map=colorMap;m.bumpMap=relief;m.bumpScale=.009;m.roughnessMap=relief;m.needsUpdate=true}}
+ let pendingTextures=typeof document.createElementNS==='function'?3:0,presented=false;
+ const textureDone=()=>{if(disposed)return;pendingTextures=Math.max(0,pendingTextures-1);wake()};
+ if(typeof document.createElementNS==='function'){let loader=new T.TextureLoader(),colorMap=loader.load('/art/finish-color.png',textureDone,undefined,onLost),relief=loader.load('/art/finish-relief.png',textureDone,undefined,onLost);colorMap.colorSpace=T.SRGBColorSpace;for(let m of artMat.slice(0,2)){m.map=colorMap;m.bumpMap=relief;m.bumpScale=.009;m.roughnessMap=relief;m.needsUpdate=true}}
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0xa7b9bd);scene.background=new T.Color(0xa7b9bd);
  // Single batched landscape, rendered before the board. Clear ONLY its depth, so no
  // possible camera angle can place even a near silhouette in front of any chessman.
@@ -50,7 +53,7 @@ export function mount(panel,cv,onLost,makeRenderer=(cfg)=>new T.WebGLRenderer(cf
       diffuseColor.rgb=ink.r<0.5?diffuseColor.rgb*(1.-ink.a*.85):mix(diffuseColor.rgb,vec3(1.),ink.a*.30);}`);
  };
  const land=new T.Mesh(landGeo,landMat);land.name='confluence-floating-arena';land.renderOrder=-1000;land.onAfterRender=(rr)=>rr.clearDepth?.();scene.add(land);
- if(typeof document.createElementNS==='function'){const sky=new T.TextureLoader().load('/art/confluence-sky.png',tex=>{tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;scene.background=tex;wake()})}
+ if(typeof document.createElementNS==='function'){const sky=new T.TextureLoader().load('/art/confluence-sky.png',tex=>{tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;scene.background=tex;textureDone()},undefined,onLost)}
  scene.add(board.group,army,fx.group);scene.add(new T.HemisphereLight(0xffe8d6,0x897165,1.5));
  let rim=new T.DirectionalLight(0xb6dbed,1.5);rim.position.set(4,5,-5);scene.add(rim);const keyLight=new T.DirectionalLight(0xffdbab,3.2);keyLight.position.set(-4.5,8,3.5);keyLight.castShadow=true;
  keyLight.shadow.camera.near=1;keyLight.shadow.camera.far=45;keyLight.shadow.bias=-.00065;keyLight.shadow.normalBias=.015;keyLight.shadow.camera.left=keyLight.shadow.camera.bottom=-6.8;keyLight.shadow.camera.right=keyLight.shadow.camera.top=6.8;keyLight.shadow.camera.updateProjectionMatrix();scene.add(keyLight,keyLight.target);
@@ -58,11 +61,12 @@ export function mount(panel,cv,onLost,makeRenderer=(cfg)=>new T.WebGLRenderer(cf
  function size(){let W=Math.round(panel.clientWidth);if(!W)return;let H=Math.max(1,Math.round(panel.clientHeight));if(W===width&&H===height)return;width=W;height=H;renderer.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));renderer.setSize(W,H,false);cv.style.height=H+'px';camera.aspect=W/H;camera.updateProjectionMatrix();cameraNow()}
  function cameraNow(){if(!width)return;const {eye,target,fov}=optics(orbit.v,width,height);if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}aperture.value.set(...eye);camera.position.set(...eye);camera.lookAt(...target);camera.updateMatrixWorld()}
  function snapshot(game){let map=new Map();for(let row of game.board())for(let p of row)if(p)map.set(p.square,p.color+p.type);return map}
- function face(g,key,flip){g.userData.figure.rotation.y=(key[0]==='w'?Math.PI-.30:.27);g.userData.figure.rotation.x=0;g.userData.figure.rotation.z=0;for(let l of Object.values(g.userData.legs))l.rotation.x=0}
+ function face(g,key,flip){g.userData.figure.rotation.y=heading(key[0]);g.userData.figure.rotation.x=0;g.userData.figure.rotation.z=0;for(let l of Object.values(g.userData.legs))l.rotation.x=0}
  function mk(key,sq,flip){let g=sculpture(key[0],key[1]);g.position.copy(squareToWorld(sq));g.userData.square=sq;g.userData.key=key;face(g,key,flip);army.add(g);return g}
  function rebuild(map,flip){army.clear();memo.clear();for(let [sq,key] of map)memo.set(sq,mk(key,sq,flip));renderer.shadowMap.needsUpdate=true}
- function wake(ms=1600){animUntil=Math.max(animUntil,performance.now()+ms);if(!active){active=true;when=performance.now();requestAnimationFrame(frame)}}
- function frame(now){if(disposed)return;if(document.hidden||!panel.clientWidth){active=false;return}let dt=Math.min(.065,Math.max(.001,(now-when)/1000));when=now;tweens.update(dt);board.update(dt);if(!low.matches){fx.update(dt)}renderer.render(scene,camera);if(now<animUntil)requestAnimationFrame(frame);else active=false}
+ function wake(ms=1600){if(disposed)return;animUntil=Math.max(animUntil,performance.now()+ms);if(!active){active=true;when=performance.now();requestAnimationFrame(frame)}}
+ function frame(now){if(disposed)return;if(document.hidden||!panel.clientWidth){active=false;return}let dt=Math.min(.065,Math.max(.001,(now-when)/1000));when=now;tweens.update(dt);board.update(dt);if(!low.matches){fx.update(dt)}try{renderer.render(scene,camera)}catch(e){console.warn('Unable to present the 3D board:',e.message);onLost();return}
+ if(!presented&&!pendingTextures&&o&&memo.size===o.game.board().flat().filter(Boolean).length){presented=true;onPresented()}if(now<animUntil)requestAnimationFrame(frame);else active=false}
  function travel(g,from,to,type,capture,ghost,v){let a=squareToWorld(from),b=squareToWorld(to),d=a.distanceTo(b),ga=GAITS[type],knight=type==='n',steps=Math.max(2,Math.round(d/1.02*ga.stepsPerTile*(knight?.8:1))),duration=Math.min(1.2,Math.max(.38,steps/(ga.cadence*(knight?2.75:2.15)))),arc=knight?.85+d*.08:type==='r'?.03:.06;
  const legs=g.userData.legs,f=g.userData.figure,base=f.rotation.y;let landed=false;const hitTime=capture?.74:.975;
  g.position.copy(a);let finish=()=>{if(serial!==v)return;g.position.copy(b);face(g,g.userData.key,o.flipped);if(ghost)army.remove(ghost);renderer.shadowMap.needsUpdate=true};
@@ -72,5 +76,8 @@ export function mount(panel,cv,onLost,makeRenderer=(cfg)=>new T.WebGLRenderer(cf
  board.clearHighlights();let last=hist.at(-1);if(last){board.setHighlight(last.from,'last');board.setHighlight(last.to,'last')}if(o.selected){board.setHighlight(o.selected,'select');for(let m of o.game.moves({square:o.selected,verbose:true}))board.setHighlight(m.to,m.captured?'capture':m.promotion?'promote':/[kq]/.test(m.flags)?'castle':'move')}
  if(o.game.inCheck()){for(let[s,key]of map)if(key===o.game.turn()+'k')board.setHighlight(s,'check')}panel.classList.add('rendered');cv.dataset.renderer='kings-gambit-webgl';wake(low.matches?50:1300)}
  bindOrbit(cv,orbit,()=>{cameraNow();wake(65)},e=>{if(!o)return;let r=cv.getBoundingClientRect(),p=new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(p,camera);let tile=ray.intersectObjects(board.tiles,false)[0],figure=ray.intersectObjects(army.children,true).find(h=>h.object.castShadow);let sq=tile?.object.userData.square,f=figure?.object;while(f&&!f.userData.square)f=f.parent;const subject=f&&(!tile||figure.distance<tile.distance)?f.userData.square:null;const sqHit=mapBoardTap(sq,subject,o.game,o.selected);if(sqHit)o.tap(sqHit)});
- cv.addEventListener('rift-photo',()=>renderer.render(scene,camera));cv.addEventListener('webglcontextlost',e=>{e.preventDefault();disposed=true;onLost()});new ResizeObserver(()=>{if(panel.clientWidth){size();wake(100)}}).observe(panel);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&panel.clientWidth)wake(200)});return sync
+ cv.addEventListener('rift-photo',()=>renderer.render(scene,camera));cv.addEventListener('webglcontextlost',e=>{e.preventDefault();onLost()});
+ const resize=new ResizeObserver(()=>{if(!disposed&&panel.clientWidth){size();wake(100)}});resize.observe(panel);
+ const visible=()=>{if(!disposed&&!document.hidden&&panel.clientWidth)wake(200)};document.addEventListener('visibilitychange',visible);
+ sync.dispose=()=>{if(disposed)return;disposed=true;resize.disconnect?.();document.removeEventListener?.('visibilitychange',visible);tweens.cancelAll();board.dispose();landGeo.dispose();landMat.dispose();terrainInk.dispose();renderer.dispose?.()};return sync
 }

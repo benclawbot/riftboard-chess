@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {presentationGate} from '../src/presentation-gate.mjs';import {openingSeat,quant,heading,PW,PH,POSE_KEYS,renderBoardPose} from '../src/board-pose.mjs';
+function mock(){let events=[],tasks=new Map(),seq=0,active=true;let g=presentationGate({onShow:m=>events.push(m),onSoftware:()=>events.push('start-software'),onWake:()=>events.push('prepare-last-resort'),active:()=>active,set:(fn,ms)=>{tasks.set(++seq,{fn,ms});return seq},clear:id=>tasks.delete(id)});
+const advance=()=>{const [id,a]=tasks.entries().next().value;tasks.delete(id);a.fn()};return {events,tasks,g,advance,active(x){active=x}}}
+test('delayed 3D module, geometry and textures: not one preview frame before original roster is ready',()=>{let {g,events,tasks}=mock();g.begin();g.begin();g.softwareFrame(true);g.hardwareFrame(false);assert.equal(g.visible,'loading');assert.deepEqual(events,[]);assert.equal(tasks.size,1);
+g.hardwareFrame(true);assert.deepEqual(events,['webgl']);assert.equal(tasks.size,0);g.hardwareFrame(true);assert.deepEqual(events,['webgl'])});
+test('failed or timed out WebGL never replaces a complete visible software roster later',()=>{for(const timed of [true,false]){const {g,events,advance,tasks}=mock();g.begin();if(timed)advance();else g.software();g.softwareFrame(false);assert.equal(g.visible,'loading');advance();
+assert.deepEqual(events,['start-software','prepare-last-resort']);g.softwareFrame(false);assert.equal(g.visible,'loading','soft deadline starts original local baking, never renders incomplete placeholder');
+g.softwareFrame(true);g.hardwareFrame(true);assert.deepEqual(events,['start-software','prepare-last-resort','software']);assert.equal(tasks.size,0)}});
+test('background menu cannot force a downgrade, and GPU loss switches once to complete fallback',()=>{let {g,events,advance,active}=mock();g.begin();active(false);advance();advance();assert.equal(g.route,'pending');active(true);g.hardwareFrame(true);g.software();g.software();g.softwareFrame(true);assert.deepEqual(events,['webgl','loading','start-software','software'])});
+test('the 24 opening poses share live geometry/angles; a late worker never paints a partially replaced lineup',async()=>{
+let skin=readFileSync(new URL('../src/diorama.js',import.meta.url),'utf8');assert(!skin.includes('||sprite('));assert(skin.includes('set.size!==12'));assert(skin.includes('completedKey===bakeKey'));assert.equal(POSE_KEYS.length,12);
+const built=(await import('../dist/server/index.js')).default;const sizes=[];for(const [seat,yaw] of [['white',0],['black',Math.PI]]){assert.equal(openingSeat(yaw,quant(54*Math.PI/180)),seat);
+const r=await built.fetch(new Request('https://local/art/opening-'+seat+'.png'),{});let png=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200);assert.equal(png.readUInt32BE(16),PW*6);assert.equal(png.readUInt32BE(20),PH*2);sizes.push(png.length)}
+assert.notEqual(...sizes);assert(Math.abs(heading('w')-heading('b'))>2.5);assert.notDeepEqual(renderBoardPose('wk',0,.91).data,renderBoardPose('wk',Math.PI,.91).data)});
