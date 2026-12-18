@@ -1,12 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11141e"><meta name="description" content="Challenge a friend to a sculpted chess duel between Star Order and Overworld."><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><title>Riftboard Chess · The Confluence</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11141e"><meta name="description" content="Play solo or challenge a friend to a sculpted chess duel between Star Order and Overworld."><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><title>Riftboard Chess · The Confluence</title></head>
 <body><main>
 <section id="lobby" class="menu-page" aria-label="Main menu">
   <picture class="keyart"><source media="(max-width:700px) and (orientation:portrait)" srcset="/assets/menu/riftboard-title-portrait.webp"><img src="/assets/menu/riftboard-title-wide.webp" alt="" fetchpriority="high"></picture><div class="keyshade"></div>
   <div class="shell"><header class="mast"><div class="club"><svg aria-hidden="true" viewBox="0 0 56 52" width="36" height="34"><path d="M28 3 51 15 28 27 5 15Z M5 24l23 12 23-12M5 33l23 12 23-12" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>Orbital Chess Club</span></div><button id="guide" class="mini" type="button">Field guide</button></header>
   <div id="front" class="front">
     <div class="title-case"><div class="realm-tag">Star Order <span>×</span> Overworld</div><h1 aria-label="Riftboard Chess">Riftboard <span class="title-chess">Chess</span></h1><div class="synopsis" id="subtitle">Two realms meet over an endless sky. Make your move.</div>
-    <div class="choices" id="choices"><button id="online" class="primary" type="button">Play online</button><button id="practice" class="alt" type="button">Pass &amp; play</button></div>
+    <div class="choices" id="choices"><button id="online" class="primary" type="button">Play online</button><button id="practice" class="alt" type="button">Solo</button></div>
+    <form id="solo-setup" hidden aria-label="Solo setup">
+      <fieldset class="camps"><legend>Choose your side</legend>
+      <label><input type="radio" name="camp" value="w" checked><span><b>Star Order</b><small>White · move first</small></span></label>
+      <label><input type="radio" name="camp" value="b"><span><b>Overworld</b><small>Black · move second</small></span></label></fieldset>
+      <label class="power" for="difficulty">Computer difficulty <output id="strength" for="difficulty">4 / 10</output></label>
+      <input type="range" id="difficulty" min="1" max="10" step="1" value="4">
+      <div class="scale"><span>Relaxed</span><span>Strongest</span></div>
+      <div class="solo-actions"><button class="primary" id="solo-start" type="submit">Start game</button><button id="solo-continue" class="alt" type="button" hidden>Continue saved game</button></div>
+      <button id="cancel-solo" class="quiet" type="button">Back to modes</button>
+    </form>
     <form id="login" hidden><label for="name">Your callsign</label><div class="entry"><input id="name" autocomplete="nickname" maxlength="24" placeholder="Your name" required><button id="start" class="primary">Create duel</button></div><button id="cancel-online" class="quiet" type="button">Back to modes</button></form>
     <div id="lerr" role="status"></div></div>
     <div class="signature" aria-hidden="true">THE CONFLUENCE <span> / </span> FLOATING ARENA</div>
