@@ -48,3 +48,11 @@ export function bindOrbit(el,orbit,onChange,onTap){
  el.addEventListener('wheel',e=>{const unit=e.deltaMode===1?16:e.deltaMode===2?rect().height:1;
  change(0,0,Math.exp(-clamp(e.deltaY*unit,-300,300)*.0016));e.preventDefault()},{passive:false});
 }
+
+// A tall foreground silhouette must never swallow an occupied square in the next rank.
+// Empty destinations still take priority during a move; outside the grid, use the figure.
+export function mapBoardTap(tile, figure, game, selected) {
+ if(tile && selected && game.moves({square:selected,verbose:true}).some(m=>m.to===tile))return tile;
+ if(tile && game.get(tile))return tile;
+ return figure||tile;
+}

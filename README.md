@@ -1,15 +1,20 @@
 # Riftboard Chess
 
-[![Original Star Order and Overworld sculpts from the two realms](art/banner.svg)](https://riftboard-chess.benclawbot.chatgpt.site/)
+[![The Star Order faces the Overworld above the Confluence](art/menu/riftboard-title-wide.webp)](https://riftboard-chess.benclawbot.chatgpt.site/)
 
 **[Play Riftboard Chess online →](https://riftboard-chess.benclawbot.chatgpt.site/)**
 
 Play an original, unofficial two-realm chess duel. Command sculpted space-opera miniatures or a voxel kingdom with a crowned builder, saddled pig, village scribe and blue-bannered keep. No franchise models, logos, soundtracks or game textures are included.
 
+The title illustration was drawn for Riftboard in separate [wide](art/menu/riftboard-title-wide.svg) and [portrait](art/menu/riftboard-title-portrait.svg) compositions. The banner above is the wide artwork, not a gameplay screenshot.
+
 ## Start a duel
-1. Enter a callsign and choose **Create a duel**.
-2. Copy the invitation link and send it privately to your opponent. They enter a name to take the second seat.
-3. Tap a piece, then a marked square. **Field guide** opens a gallery of the two armies. Tap a piece to inspect its original high-detail sculpture, then drag or use the turn buttons. The board opens centered behind your own back rank, looking down at 54°. **Drag two fingers** side to side to orbit 360° or vertically to tilt; **pinch or spread** to zoom, even during a drag. On a computer drag with the primary mouse button and use the wheel to zoom. **Reset view** restores the full-board framing; **Flip board** turns the table 180°. Local two-player practice is also available.
+
+- **Online:** choose **Play online**, enter your callsign and select **Create duel**. Open **Menu → Copy invite link** and send the link to a friend. They choose a callsign to join.
+- **On one device:** choose **Pass & play**. No callsign needed.
+- **On the board:** tap a piece, then a marked square. The board fills the available viewport, leaving just **Menu** over the arena. On a phone, drag with two fingers to orbit and tilt, and pinch to zoom. On desktop, drag and scroll.
+- **Back to the menu:** tap **Menu** or press **Escape**. **Resume game** restores your position and camera, including your seat online. Your opponent can still play while your menu is open. Find the move log, invite, sound, camera reset, board flip and save options here. **Leave match** is separate and asks for confirmation.
+- **Explore the pieces:** choose **Field guide** to inspect the twelve high-detail sculpts. Drag to rotate each piece or use the turn buttons.
 
 Names are display labels, not accounts. Keep the same browser and room URL to resume your seat. Clearing site data loses your seat. Anyone given an unclaimed invite can take the second seat. No clock, matchmaking, chat or spectator list. Recorded moves, player names and room state are stored on the game server. Threefold repetition and the 50-move rule are adjudicated automatically in this casual version.
 
@@ -20,6 +25,8 @@ The board uses Three.js, with MIT-licensed board and animation systems adapted f
 The board sits on a broken basalt island above a cloud sea. Star Order’s half has iron docking terraces, crimson vents and signal spires. On the Overworld side you can spot a timber cottage with a lantern, voxel cedars, a ruined arch and water spilling off mossy rock. The original terrain and landmarks rotate with the board; sunrise and distant skylines wrap through 360 degrees, with no flat interior walls. At shallow angles, scenery never covers playable squares or figures. Desktop WebGL batches the terrain into one mesh. The software renderer reuses the same geometry and caches the background when the camera is still. All arena geometry and the build-time cloud panorama were authored for Riftboard.
 
 [![The Confluence floating chess arena in the live game](art/screenshots/confluence-arena.png)](art/screenshots/confluence-arena.png)
+
+*Arena detail captured in the previous layout; the current game opens edge-to-edge with only Menu visible.*
 
 ## Inside the Foundry
 
