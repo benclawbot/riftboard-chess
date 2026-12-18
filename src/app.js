@@ -1,6 +1,6 @@
 import {Chess} from '/chess.js';
 const $=id=>document.getElementById(id), files='abcdefgh', store={get(k){try{return localStorage.getItem('rb1:'+k)}catch{return null}},set(k,v){try{localStorage.setItem('rb1:'+k,v);return true}catch{return false}}}, pieces={p:'Pawn',r:'Rook',n:'Knight',b:'Bishop',q:'Queen',k:'King'}, army={w:'Star Order',b:'Overworld'},escapeTxt=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const art=(s,t,a=0)=>'/art/'+s+t+'0'+'.svg';let room,token,local=false,game=new Chess(),snapshot,selected,flipped=false,angle=0,busy=false,pending=false,poll=0,epoch=0,rev=-1;
+const art=(s,t,a=0)=>'/art/'+s+t+'0'+'.png';let room,token,local=false,game=new Chess(),snapshot,selected,flipped=false,angle=0,busy=false,pending=false,poll=0,epoch=0,rev=-1;
 const invite=()=>new URL(location.href).searchParams.get('room');
 const msg=s=>{$('hint').textContent=s};
 async function request(path,method='GET',body,tk=token){const res=await fetch(path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(tk?{Authorization:'Bearer '+tk}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});let data=await res.json();if(!res.ok)throw Error(data.error||'Connection interrupted.');return data}

@@ -1,0 +1,3 @@
+import {miniature} from './roster.mjs';import {rasterMini} from './portrait.mjs';let key='',triangles,top=1.62;
+self.onmessage=e=>{const {id,piece,yaw,pitch,width,height}=e.data;try{if(key!==piece){let mesh=miniature(piece[0],piece[1],'high');triangles=Float32Array.from(mesh.g);top=0;for(let i=1;i<triangles.length;i+=10)top=Math.max(top,triangles[i]);key=piece}let a=rasterMini(triangles,{width,height,yaw,pitch,modelKey:piece,ground:.12,tall:top*1.10});self.postMessage({id,triangles:triangles.length/30,width,height,pixels:a.data},[a.data.buffer])}catch(error){self.postMessage({id,error:String(error)})}};
+
