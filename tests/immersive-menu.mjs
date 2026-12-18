@@ -20,7 +20,9 @@ test('only the main title has the exact supplied artwork and a non-duplicated ac
  assert.equal(source.split(src).length,2);assert(front.includes(src));assert(front.includes('<h1 class="sr-only">Riftboard Chess</h1>'));
  assert(!source.slice(source.indexOf('<section id="session-menu"')).includes(src));
  assert.equal(createHash('sha256').update(readFileSync(new URL('../art/menu/riftboard-key-art.jpg',import.meta.url))).digest('hex'),'a08dfcec639d350532e4921b093d32484da3c6198b260c0ab2329ea9837e7d05');
- const workerSource=readFileSync(new URL('../scripts/assemble.mjs',import.meta.url),'utf8');assert(workerSource.includes("'image/jpeg'"));assert(workerSource.includes('a[0]==="image/jpeg"'));assert(css.includes('object-fit:contain'));
+ const workerSource=readFileSync(new URL('../scripts/assemble.mjs',import.meta.url),'utf8');assert(workerSource.includes("'image/jpeg'"));assert(workerSource.includes('a[0]==="image/jpeg"'));assert.match(css,/#front \.title-poster\{[^}]*width:100%;height:100%;[^}]*object-fit:cover/);
+ assert.match(css,/#front \.poster-frame\{position:absolute;inset:0;z-index:-2/);
+ assert.match(css,/#front \.choices\{[^}]*margin:0;padding:0/);
 });
 test('secondary session backgrounds remain actual lightweight local WebP illustrations',()=>{
  for(let a of ['wide','portrait']){const f='riftboard-title-'+a+'.webp';assert(css.includes('/assets/menu/'+f));const b=readFileSync(new URL('../art/menu/'+f,import.meta.url));assert.equal(b.toString('utf8',0,4),'RIFF');assert.equal(b.toString('utf8',8,12),'WEBP');assert(b.length>10000&&b.length<180000)}

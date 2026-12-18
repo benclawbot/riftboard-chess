@@ -10,10 +10,12 @@ The banner above is the main-menu artwork, not a gameplay screenshot. The in-gam
 
 ## The main menu, on desktop and phone
 
-<a href="art/screenshots/title-desktop.jpg"><img src="art/screenshots/title-desktop.jpg" alt="Desktop title screen with both armies, Play online, Solo and Field guide" width="74%"></a>
-<a href="art/screenshots/title-phone.jpg"><img src="art/screenshots/title-phone.jpg" alt="Portrait title screen with the entire illustration and both play buttons visible" width="23%"></a>
+<a href="art/screenshots/title-desktop.jpg"><img src="art/screenshots/title-desktop.jpg?v=12" alt="Desktop: the two armies fill the screen, with Play online and Solo over the board" width="74%"></a>
+<a href="art/screenshots/title-phone.jpg"><img src="art/screenshots/title-phone.jpg?v=12" alt="Portrait: the Riftboard title, diamond fighter and both play buttons fill the phone screen" width="23%"></a>
 
-Both are actual browser captures (1,363 × 936 and 390 × 844). Open either image for its full-size view. The illustration is confined to the title menu; the match keeps its own 3D environment.
+The artwork fills the title screen edge to edge. **Play online**, **Solo** and **Field guide** sit over it, not below it. On a narrow phone the composition moves closer to the diamond fighter while the title stays readable. Starting a match replaces the artwork with the live 3D board.
+
+These are browser captures at 1,363 × 936 and 390 × 844. [See the landscape phone layout at 844 × 390.](art/screenshots/title-landscape.jpg)
 
 ## Start a duel
 

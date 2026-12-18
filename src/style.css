@@ -45,44 +45,47 @@ body:not([data-view=session]) :is(.session-keyart,.session-keyshade){display:non
 body[data-view=session] .session-keyart{background:center/cover url("/assets/menu/riftboard-title-wide.webp") no-repeat}
 @media(max-width:700px) and (orientation:portrait){body[data-view=session] .session-keyart{background-image:url("/assets/menu/riftboard-title-portrait.webp")}}
 
-/* Supplied title artwork is already lettered. Preserve its whole frame
-   and reserve independent space for actions, including in wide phone layouts. */
-body:not([data-view=session]) #lobby .club, #front .signature{display:none}
-#lobby:has(#front:not([hidden])){background:
-  radial-gradient(ellipse at 0% 58%,#332236 0,transparent 49%),
-  radial-gradient(ellipse at 100% 57%,#273831 0,transparent 47%),#0a0b15}
-body:not([data-view=session]) #lobby .shell{width:100%;padding:0;min-height:100svh}
-body:not([data-view=session]) .mast{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));height:auto}
-#front.front{width:100%;padding:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}
-#front .poster-frame{width:100%;position:relative;display:grid;place-items:center;overflow:hidden}
-#front .title-poster{display:block;width:100%;height:auto;max-height:calc(100svh - 5.5rem - env(safe-area-inset-bottom));object-fit:contain;object-position:center bottom}
-#front .title-case{max-width:100%;width:min(31rem,100%);padding:0 max(1rem,env(safe-area-inset-right)) 0 max(1rem,env(safe-area-inset-left));display:block}
-#front .choices{display:flex;justify-content:center;gap:.8rem;width:100%;margin:0;padding:1rem 0 max(1rem,env(safe-area-inset-bottom));align-items:center}
-#front .choices>button{flex:1;max-width:12rem;min-height:48px}
-#front .synopsis{display:none}
-#front:has(#login:not([hidden])) #subtitle,#front:has(#solo-setup:not([hidden])) #subtitle{display:block;color:#eee8ef;font:.92rem/1.45 system-ui;text-align:center;margin:.65rem auto 0;max-width:40ch}
-#front:has(#choices[hidden]) .title-poster{max-height:calc(100svh - 20rem)}
-#front #solo-setup,#front #login{width:100%;max-width:100%;margin:.6rem auto .8rem}
+
+/* The supplied illustration is the title SCREEN, not a poster above the controls.
+   Keep its image out of flow: the actions and menus share the same viewport.
+   Scope everything to the title to leave the board and the in-match menu alone. */
+body:not([data-view=session]) #lobby .club,#front .signature,#front .synopsis{display:none}
+body:not([data-view=session]) #lobby .shell{width:100%;padding:0;min-height:100vh;min-height:100dvh}
+body:not([data-view=session]) .mast{position:absolute;z-index:3;height:auto;top:max(.65rem,env(safe-area-inset-top));right:max(.8rem,env(safe-area-inset-right))}
+#front.front{position:relative;isolation:isolate;width:100%;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;
+  padding:max(4rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(clamp(1.1rem,4vh,3rem),env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+#front .poster-frame{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#111421}
+#front .title-poster{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:50% 0}
+#front::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgba(7,10,20,.68),rgba(7,10,20,.12) 15%,transparent 29%)}
+#front .title-case{position:relative;display:block;max-width:100%;width:min(28rem,100%);padding:0}
+#front .choices{display:flex;justify-content:center;align-items:stretch;gap:clamp(.55rem,2vw,1rem);width:100%;margin:0;padding:0}
+#front .choices>button{flex:1;max-width:12rem;min-height:48px;box-shadow:0 4px 18px #080a1480}
+#front .choices .alt{background:#171d27eb;border-color:#d6bd96c7}
+#front .choices .alt:hover{background:#303340}
+#front:has(#choices[hidden]){justify-content:center}
+#front:has(#choices[hidden])::after{background:linear-gradient(to top,#090c1766,#090c1715)}
+#front:has(#choices[hidden]) .title-case{width:min(27rem,100%);padding:clamp(.75rem,2vw,1.1rem);
+  background:#121723f5;border:1px solid #b9a57d94;border-radius:10px;box-shadow:0 12px 46px #0709158a}
+#front:has(#choices[hidden]) #subtitle{display:block;margin:0 0 .6rem;color:#f0edde;font:.9rem/1.4 system-ui}
+#front #solo-setup,#front #login{width:100%;max-width:100%;margin:0;border:0;padding:0;background:none}
 #front .entry input{flex:1;max-width:none}
-#front #lerr:not(:empty){text-align:center;margin:.4rem auto}
-@media(orientation:portrait){
-  #front.front{padding-top:max(3.5rem,env(safe-area-inset-top));padding-bottom:max(1rem,env(safe-area-inset-bottom))}
-  #front .poster-frame{box-shadow:0 1px 0 #b79dc334,0 1.2rem 3rem -1rem #030208}
-  #front .choices{margin-top:.55rem}
+#front #lerr:not(:empty){text-align:center;margin:.35rem auto 0}
+@media(max-aspect-ratio:4/5){
+  /* A single 16:9 center crop makes the wordmark wider than the phone.
+     Keep the full-bleed rift and match the legible top of the SAME image over
+     it; the two layers fade together instead of introducing a picture frame. */
+  #front .title-poster{inset:auto 0 0;height:135%;object-position:59% 100%}
+  #front .poster-frame::after{content:"";position:absolute;inset:0 0 auto;height:clamp(10rem,58vw,29rem);
+    background:url('/assets/menu/riftboard-key-art.jpg') 50% 0/177% auto no-repeat;
+    mask-image:linear-gradient(to bottom,#000 0%,#000 60%,transparent 100%)}
+  body:not([data-view=session]) .mast{top:auto;bottom:max(calc(4.8rem + 4vh),calc(env(safe-area-inset-bottom) + 4rem));left:50%;right:auto;transform:translateX(-50%)}
+  #lobby:has(#choices[hidden]) .mast{top:max(.6rem,env(safe-area-inset-top));bottom:auto;left:auto;right:max(.8rem,env(safe-area-inset-right));transform:none}
 }
 @media(orientation:landscape) and (max-height:540px){
-  #front:has(#choices[hidden]){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(15.8rem,.9fr);align-content:center;align-items:center;padding:3.25rem 12px 12px;gap:12px}
-  #front:has(#choices[hidden]) .title-case{grid-column:2;grid-row:1;padding:0}
-  #front:has(#choices[hidden]) .title-poster{max-height:calc(100svh - 4.1rem)}
-  #front:has(#choices[hidden]) #subtitle{margin-top:0}
-  #front #solo-setup{margin:.4rem auto;padding:.6rem .8rem .16rem}
-  #front #solo-setup fieldset{margin-bottom:.5rem}
-}
-@media(orientation:portrait){
-  /* Fill a tall screen with colors from the same illustration rather than
-     zooming the only readable, complete composition off either edge. */
-  #front.front{isolation:isolate;overflow:hidden}
-  #front::before{content:"";position:absolute;inset:-32px;z-index:-1;pointer-events:none;
-    background:linear-gradient(180deg,#0c0d19aa,#0c0c185d 42%,#090b15cc),url('/assets/menu/riftboard-key-art.jpg') center 68%/cover no-repeat;
-    filter:blur(26px) saturate(.76);opacity:.75}
+  #front.front{padding-top:max(.65rem,env(safe-area-inset-top));padding-bottom:max(.8rem,env(safe-area-inset-bottom))}
+  #front .choices{gap:.7rem}#front .choices>button{min-height:44px}
+  #front:has(#choices[hidden]) .title-case{width:min(26rem,68vw);padding:.65rem .9rem}
+  #front #solo-setup fieldset{margin-bottom:.4rem}
+  #front .solo-actions{margin-top:.35rem}#front #cancel-solo{min-height:36px;padding-block:.3rem}
 }
