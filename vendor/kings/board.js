@@ -8,7 +8,7 @@ export const BOARD_TOP = 0;
 const FILES = "abcdefgh";
 const HIGHLIGHT_COLORS = {
     select: 0xffc95e,
-    move: 0x5cf2a4,
+    move: 0xfff1b0, // warm ivory markers contrast with green turf and black steel
     capture: 0xff5a44,
     castle: 0x63b8ff,
     promote: 0xc784ff,

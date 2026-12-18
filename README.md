@@ -30,6 +30,11 @@ Bundled upstream MIT notice: [vendor/solo/LICENSE](vendor/solo/LICENSE); also se
 ## The Confluence arena
 The board sits on a broken basalt island above a cloud sea. Star Order’s half has iron docking terraces, crimson vents and signal spires. On the Overworld side you can spot a timber cottage with a lantern, voxel cedars, a ruined arch and water spilling off mossy rock. The original terrain and landmarks rotate with the board; sunrise and distant skylines wrap through 360 degrees, with no flat interior walls. At shallow angles, scenery never covers playable squares or figures. Desktop WebGL batches the terrain into one mesh. The software renderer reuses the same geometry and caches the background when the camera is still. All arena geometry and the build-time cloud panorama were authored for Riftboard.
 
+### Turf and blackened steel
+The light squares are meadow turf with mottled sod and individually drawn grass blades. Dark squares are matte, powder-coated steel with a recessed edge and four inset fasteners. The original land textures follow the orientation of rock, timber, foliage and metal faces in both renderers. Look for ledges in the basalt, timber and tile courses on the cottage, and observation windows on the spires.
+
+The zoom range is **0.67× to 4.5×** relative to the opening view. Spread two fingers around a piece, or scroll the mouse wheel over it, to inspect that part of the board. Pinch inward or use Menu → Reset view for the full position.
+
 [![The Confluence floating chess arena in the live game](art/screenshots/confluence-arena.png)](art/screenshots/confluence-arena.png)
 
 *Arena detail captured in the previous layout; the current game opens edge-to-edge with only Menu visible.*
