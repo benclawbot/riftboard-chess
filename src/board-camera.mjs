@@ -37,7 +37,7 @@ export function optics(v,w,h){
 export function bindOrbit(el,orbit,onChange,onTap){
  let pts=new Map(),owned=false;const rect=()=>el.getBoundingClientRect();
  const metric=()=>{const [a,b]=[...pts.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
- function change(dx,dy,k,x,y){const r=rect();orbit.change(dx,dy,k,r.width,r.height,Number.isFinite(x)&&Number.isFinite(y)?[x-(r.left||0),y-(r.top||0)]:null);onChange()}
+ function change(dx,dy,k,x,y){const r=rect();if(!r.width||!r.height)return;orbit.change(dx,dy,k,r.width,r.height,Number.isFinite(x)&&Number.isFinite(y)?[x-(r.left||0),y-(r.top||0)]:null);onChange()}
  const capture=id=>{try{el.setPointerCapture(id)}catch{}};
  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;
  if(!pts.size)owned=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,mouse:e.pointerType==='mouse'});
@@ -54,8 +54,37 @@ export function bindOrbit(el,orbit,onChange,onTap){
  if(tap)onTap(e);e.preventDefault()});
  const cancel=e=>{if(pts.has(e.pointerId)){pts.delete(e.pointerId);owned=true}};
  el.addEventListener('pointercancel',cancel);el.addEventListener('lostpointercapture',cancel);
- el.addEventListener('wheel',e=>{const unit=e.deltaMode===1?16:e.deltaMode===2?rect().height:1;
- change(0,0,Math.exp(-clamp(e.deltaY*unit,-300,300)*.0016),e.clientX,e.clientY);e.preventDefault()},{passive:false});
+ // Browsers report trackpad slides and a mouse wheel through the same API. Keep a
+ // burst on one axis mapping to avoid camera jumps when a smooth delta hits a notch.
+ // Ctrl+wheel is also the browser-facing pinch signal in Chromium/Firefox.
+ let lastWheel=-Infinity,burst='',lastPinch=-Infinity,native='',nativeAt=-Infinity,lastScale=1;
+ const clock=e=>Number.isFinite(e.timeStamp)?e.timeStamp:performance.now();
+ const block=e=>{if(e.cancelable!==false)e.preventDefault()};
+ const opts={passive:false};
+ el.addEventListener('wheel',e=>{
+   const mode=e.deltaMode,dx=e.deltaX||0,dy=e.deltaY||0;
+   if(!dx&&!dy)return;
+   const now=clock(e),unit=mode===1?16:mode===2?rect().height:1;
+   block(e);if(pts.size){owned=true;return}
+   if(native==='scale'&&now-nativeAt<900 || e.ctrlKey&&native==='ended'&&now-nativeAt<120)return;
+   if(e.ctrlKey){lastPinch=now;burst='';
+     change(0,0,Math.exp(-.55*Math.tanh(dy*unit/65)),e.clientX,e.clientY);return}
+   const notch=mode!==0||(!dx&&Number.isInteger(dy)&&Math.abs(dy)>=40&&[40,50,53,100,120].some(n=>dy%n===0));
+   if(e.shiftKey||dx&&mode===0)burst='orbit';
+   else if(!burst||now-lastWheel>150||now<lastWheel)burst=notch?'zoom':'orbit';
+   lastWheel=now;
+   if(burst==='orbit')change(-clamp(dx*unit,-100,100),-clamp(dy*unit,-100,100),1);
+   else change(0,0,Math.exp(-clamp(dy*unit,-300,300)*.0016),e.clientX,e.clientY);
+ },opts);
+ // Safari can send cumulative GestureEvent scale instead of Ctrl+wheel. Only
+ // one source owns a physical pinch, with raw contacts taking precedence on touchscreens.
+ el.addEventListener('gesturestart',e=>{block(e);nativeAt=clock(e);native=pts.size?'touch':nativeAt-lastPinch<120?'wheel':'scale';
+   if(pts.size)owned=true;lastScale=Number.isFinite(e.scale)&&e.scale>0?e.scale:1},opts);
+ el.addEventListener('gesturechange',e=>{block(e);nativeAt=clock(e);if(pts.size){native='touch';owned=true;return}
+   if(native!=='scale'||!Number.isFinite(e.scale)||e.scale<=0)return;
+   const k=e.scale/lastScale;lastScale=e.scale;if(k!==1)change(0,0,k,e.clientX,e.clientY)},opts);
+ el.addEventListener('gestureend',e=>{block(e);nativeAt=clock(e);native=native==='scale'?'ended':''},opts);
+ el.ownerDocument?.defaultView?.addEventListener('blur',()=>{pts.clear();owned=false;burst=native='';lastPinch=lastWheel=nativeAt=-Infinity});
 }
 
 // A tall foreground silhouette must never swallow an occupied square in the next rank.

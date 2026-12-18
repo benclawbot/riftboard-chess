@@ -42,6 +42,8 @@ The light squares are meadow turf with mottled sod and individually drawn grass 
 
 The match opens on a short loading screen until the first textured 3D frame is ready. If WebGL, an asset, or the renderer fails to become ready within 6.5 seconds of active waiting, the software renderer takes over instead. Slow startup never swaps an already-visible fallback to the GPU scene.
 
+On a laptop trackpad, slide two fingers horizontally to orbit or vertically to tilt, and pinch over a piece to zoom. Desktop touchscreens use the same direct two-finger gestures as phones. A mouse click still selects, dragging orbits and a notched wheel zooms. Browsers do not identify wheel hardware: over the board, **Shift + scroll** forces orbit/tilt and **Ctrl + scroll** forces zoom. No modifiers are needed for a standard trackpad.
+
 The zoom range is **0.67× to 4.5×** relative to the opening view. Spread two fingers around a piece, or scroll the mouse wheel over it, to inspect that part of the board. Pinch inward or use Menu → Reset view for the full position.
 
 ## The figures up close
