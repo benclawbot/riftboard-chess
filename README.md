@@ -1,6 +1,6 @@
 # Riftboard Chess
 
-[![Riftboard Chess: the Star Order and Overworld meet across a violet rift](art/menu/riftboard-key-art.jpg)](https://riftboard-chess.benclawbot.chatgpt.site/)
+[![Riftboard Chess: the Star Order and Overworld meet across a violet rift](assets/project-house-game-hero.webp)](https://riftboard-chess.benclawbot.chatgpt.site/)
 
 **[Play Riftboard Chess online →](https://riftboard-chess.benclawbot.chatgpt.site/)**
 
